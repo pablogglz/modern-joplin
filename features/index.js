@@ -127,6 +127,8 @@ const I18N = {
 		pinSection: "Modern Joplin · Notas fijadas",
 		pinSectionDesc: "Notas fijadas encima de la lista, como en Apple Notes. Clic derecho en una nota > \"Fijar/desfijar en esta carpeta\" (sección \"Fijadas (en esta carpeta)\") o \"Fijar/desfijar como nota global\" (sección \"Fijadas globales\", visible en todas las libretas y siempre arriba). Arrastra para reordenarlas. Se sincroniza con tus otros ordenadores y no cambia la fecha de la nota ni el orden de la lista.",
 		showPinned: "Mostrar la sección de notas fijadas",
+		pinPills: "Mostrar las fijadas como píldoras",
+		pinPillsDesc: "Varias por línea, para que el panel ocupe menos. Desactívalo para verlas en lista.",
 		pinnedGlobal: "Fijadas globales",
 		pinnedFolder: "Fijadas (en esta carpeta)",
 		cmdPinFolder: "Fijar/desfijar en esta carpeta",
@@ -225,6 +227,8 @@ const I18N = {
 		pinSection: "Modern Joplin · Pinned notes",
 		pinSectionDesc: "Pinned notes above the note list, like in Apple Notes. Right-click a note > \"Pin/unpin in this notebook\" (\"Pinned (in this notebook)\" section) or \"Pin/unpin as global note\" (\"Global pinned\" section, shown in every notebook and always on top). Drag to reorder them. It syncs with your other computers and doesn't change the note date or the list order.",
 		showPinned: "Show the pinned notes section",
+		pinPills: "Show pinned notes as pills",
+		pinPillsDesc: "Several per line so the panel takes less space. Turn off to show them as a list.",
 		pinnedGlobal: "Global pinned",
 		pinnedFolder: "Pinned (in this notebook)",
 		cmdPinFolder: "Pin/unpin in this notebook",
@@ -736,6 +740,7 @@ async function registerPinnedSettings() {
 	});
 	await joplin.settings.registerSettings({
 		pinnedEnabled: { value: true, type: T.Bool, section: PIN_SECTION, public: true, label: tr('showPinned'), description: tr('needsRestart') },
+		pinnedPills: { value: true, type: T.Bool, section: PIN_SECTION, public: true, label: tr('pinPills'), description: tr('pinPillsDesc') },
 		pinnedTags: { value: true, type: T.Bool, section: PIN_SECTION, public: true, label: tr('pinTags'), description: tr('pinTagsDesc') },
 		pinnedTagsReady: { value: false, type: T.Bool, section: PIN_SECTION, public: false, label: 'tags backfilled' },
 	});
@@ -884,7 +889,8 @@ async function renderPinned(activeId) {
 		html += `<div class="mp-section" data-section="folder"><div class="mp-head">${ICONS.pin}<span>${tr('pinnedFolder')}</span></div>` +
 			folderItems.map(n => pinnedRow(n, activeId, 'folder', false)).join('') + '</div>';
 	}
-	await joplin.views.panels.setHtml(Pinned.panel, `${Pinned.style}<div class="mp-wrap"><div class="mp-list">${html}</div></div>`);
+	const pills = await joplin.settings.value('pinnedPills');
+	await joplin.views.panels.setHtml(Pinned.panel, `${Pinned.style}<div class="mp-wrap${pills ? ' mp-pills' : ''}"><div class="mp-list">${html}</div></div>`);
 }
 
 async function refreshPinned(opts) {
@@ -1106,6 +1112,9 @@ async function startPinned(theme) {
 	await joplin.views.menuItems.create('modernJoplinPinGlobalFromEditor', 'modernJoplin.togglePinNoteGlobal', 'editorContextMenu');
 
 	await joplin.workspace.onNoteSelectionChange(() => refreshPinned());
+	await joplin.settings.onChange(async (ev) => {
+		if (ev.keys.includes('pinnedPills')) { const n = await joplin.workspace.selectedNote(); await renderPinned(n ? n.id : null); }
+	});
 	await joplin.workspace.onNoteChange(async (event) => {
 		const inGlobal = Pinned.globalItems.some(n => n.id === event.id);
 		const inFolder = Pinned.folderItems.some(n => n.id === event.id);

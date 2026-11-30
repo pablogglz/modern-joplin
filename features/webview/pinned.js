@@ -37,7 +37,8 @@
 		const item = itemOf(e.target);
 		if (!drag || !item || item.dataset.section !== drag.section || item.dataset.id === drag.id) return null;
 		const r = item.getBoundingClientRect();
-		return { item, after: e.clientY > r.top + r.height / 2 };
+		const pills = !!item.closest('.mp-pills');
+		return { item, after: pills ? e.clientX > r.left + r.width / 2 : e.clientY > r.top + r.height / 2 };
 	};
 	document.addEventListener('dragover', (e) => {
 		if (!drag) return;

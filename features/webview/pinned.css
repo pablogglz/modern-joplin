@@ -48,3 +48,26 @@ html, body {
 .mp-item.dragging { opacity: .45; }
 .mp-item.drop-before { box-shadow: inset 0 2px 0 var(--mn-drop); }
 .mp-item.drop-after { box-shadow: inset 0 -2px 0 var(--mn-drop); }
+
+/* Pills: several pinned notes per line, so the panel stays short */
+.mp-pills .mp-section { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.mp-pills .mp-section + .mp-section { margin-top: 4px; }
+.mp-pills .mp-head { flex: none; padding: 2px 4px 2px 2px; }
+.mp-pills .mp-item {
+	flex: 0 1 auto;
+	max-width: 100%;
+	min-width: 0;
+	gap: 2px;
+	padding: 3px 4px 3px 10px;
+	border-radius: 999px;
+	border: 1px solid var(--mn-border, rgba(128,128,128,.3));
+	background: var(--mn-bg, transparent);
+}
+.mp-pills .mp-item:hover { background: var(--mn-hover); }
+.mp-pills .mp-item.active { background: var(--mn-sel); border-color: transparent; }
+.mp-pills .mp-title { flex: 0 1 auto; max-width: 180px; font-weight: 500; }
+.mp-pills .mp-date { display: none; }
+.mp-pills .mp-btn { width: 16px; height: 16px; border-radius: 999px; }
+.mp-pills .mp-btn svg { width: 11px; height: 11px; }
+.mp-pills .mp-item.drop-before { box-shadow: inset 2px 0 0 var(--mn-drop); }
+.mp-pills .mp-item.drop-after { box-shadow: inset -2px 0 0 var(--mn-drop); }
