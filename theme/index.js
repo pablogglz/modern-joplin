@@ -19,10 +19,10 @@ const LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
 
 const DEFAULTS = {
-	lightBg: '#FAFAFA', lightSelected: '#E1E1E1', lightHover: '#EDEDED', lightBorder: '#F3F3F3',
+	lightBg: '#FAFAFA', lightSidebar: '#E2E2E2', lightList: '#F4F4F4', lightSelected: '#E1E1E1', lightHover: '#EDEDED', lightBorder: '#CFCFCF',
 	darkSidebar: '#1F1F1F', darkEditor: '#191919', darkSelected: '#404040', darkHover: '#303030',
 };
-const LIGHT_KEYS = ['lightBg', 'lightSelected', 'lightHover', 'lightBorder'];
+const LIGHT_KEYS = ['lightBg', 'lightSidebar', 'lightList', 'lightSelected', 'lightHover', 'lightBorder'];
 const DARK_KEYS = ['darkSidebar', 'darkEditor', 'darkSelected', 'darkHover'];
 
 
@@ -54,7 +54,9 @@ const I18N = {
 		"resetLightDesc": "Marca esta casilla y pulsa Aplicar: los colores del modo claro vuelven a los originales.",
 		"resetDark": "MODO OSCURO  —  ↺ restaurar colores originales",
 		"resetDarkDesc": "Marca esta casilla y pulsa Aplicar: los colores del modo oscuro vuelven a los originales.",
-		"bg": "Fondo",
+		"bg": "Fondo del editor",
+		"sideBg": "Fondo de la barra lateral (libretas)",
+		"listBg": "Fondo de la lista de notas",
 		"selected": "Elemento seleccionado",
 		"hover": "Al pasar el ratón",
 		"border": "Separadores entre paneles",
@@ -87,7 +89,9 @@ const I18N = {
 		"resetLightDesc": "Tick this box and press Apply: light mode colors go back to the originals.",
 		"resetDark": "DARK MODE  —  ↺ restore original colors",
 		"resetDarkDesc": "Tick this box and press Apply: dark mode colors go back to the originals.",
-		"bg": "Background",
+		"bg": "Editor background",
+		"sideBg": "Sidebar (notebooks) background",
+		"listBg": "Note list background",
 		"selected": "Selected item",
 		"hover": "Mouse hover",
 		"border": "Separators between panels",
@@ -162,6 +166,8 @@ async function registerSettings() {
 			description: t('resetLightDesc'),
 		},
 		lightBg: color(DEFAULTS.lightBg, t('bg')),
+		lightSidebar: color(DEFAULTS.lightSidebar, t('sideBg')),
+		lightList: color(DEFAULTS.lightList, t('listBg')),
 		lightSelected: color(DEFAULTS.lightSelected, t('selected')),
 		lightHover: color(DEFAULTS.lightHover, t('hover')),
 		lightBorder: color(DEFAULTS.lightBorder, t('border')),
@@ -227,19 +233,26 @@ function wrapByMode(light, dark, mode) {
 	return light + '\n@media (prefers-color-scheme: dark) {\n' + dark + '\n}\n';
 }
 
+// Lighten (+) or darken (-) a #RRGGBB color by a fraction
+function shade(hex, f) {
+	const n = parseInt(hex.slice(1, 7), 16);
+	const ch = (v) => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
+	return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => ch(v).toString(16).padStart(2, '0')).join('');
+}
+
 async function build() {
 	const fs = joplin.require('fs-extra');
 	const installDir = await joplin.plugins.installationDir();
 	const dataDir = await joplin.plugins.dataDir();
 	const s = {};
 	for (const k of ['mode', 'noteFont', 'noteFontSize', 'sidebarFontSize', 'sidebarRowHeight', 'uiFont', 'treeLines', 'boldTopLevel', 'topLevelSpacing', 'tintImageIcons', 'compactParagraphs',
-		'lightBg', 'lightSelected', 'lightHover', 'lightBorder', 'darkSidebar', 'darkEditor', 'darkSelected', 'darkHover']) {
+		'lightBg', 'lightSidebar', 'lightList', 'lightSelected', 'lightHover', 'lightBorder', 'darkSidebar', 'darkEditor', 'darkSelected', 'darkHover']) {
 		s[k] = await joplin.settings.value(k);
 	}
 
 	const L = {
-		bg: pick(s.lightBg, '#FAFAFA'), sel: pick(s.lightSelected, '#E1E1E1'),
-		hover: pick(s.lightHover, '#EDEDED'), border: pick(s.lightBorder, '#F3F3F3'),
+		bg: pick(s.lightBg, DEFAULTS.lightBg), side: pick(s.lightSidebar, DEFAULTS.lightSidebar), list: pick(s.lightList, DEFAULTS.lightList),
+		sel: pick(s.lightSelected, DEFAULTS.lightSelected), hover: pick(s.lightHover, DEFAULTS.lightHover), border: pick(s.lightBorder, DEFAULTS.lightBorder),
 	};
 	const D = {
 		side: pick(s.darkSidebar, '#1F1F1F'), ed: pick(s.darkEditor, '#191919'),
@@ -258,7 +271,9 @@ async function build() {
 
 	let lightExtra = `
 /* User settings: light colors */
-:root { --c-bg: ${L.bg}; --c-list: ${L.bg}; --c-sidebar: ${L.bg}; --c-sel: ${L.sel}; --c-hover: ${L.hover}; --c-border: ${L.border}; }
+:root { --c-bg: ${L.bg}; --c-list: ${L.list}; --c-sidebar: ${L.side}; --c-sel: ${L.sel}; --c-hover: ${L.hover}; --c-border: ${L.border}; }
+/* Sidebar: selection and hover a step darker than its own background, so they still show on gray */
+.sidebar { --c-sel: ${shade(L.side, -0.075)}; --c-hover: ${shade(L.side, -0.04)}; }
 .cm-editor .cm-content { font-size: ${size}px !important; }
 `;
 	if (!s.treeLines) lightExtra += `.sidebar .list-item-wrapper { background-image: none !important; }\n`;
