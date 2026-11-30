@@ -410,6 +410,8 @@ div:has(> #CodeMirrorToolbar) { border-bottom: 1px solid var(--c-border) !import
 .resizableLayoutItem[class*="-modernjoplin.pinned"] { border-right: 1px solid var(--c-border) !important; box-sizing: border-box !important; }
 /* Line under the Pinned panel (Modern Joplin - Features): full column width, up to the separator */
 .resizableLayoutItem[class*="-modernjoplin.pinned"] { border-bottom: 1px solid var(--c-border) !important; }
+/* Joplin adds its own bottom border to plugin panels (.plugin-user-webview.-border-bottom): drop it, or the line is doubled */
+.resizableLayoutItem[class*="-modernjoplin.pinned"] .plugin-user-webview.-border-bottom { border-bottom: none !important; }
 
 /* Lucide notebook icons: on desktop (light theme) they're darkened to the UI gray */
 .sidebar .list-item img {

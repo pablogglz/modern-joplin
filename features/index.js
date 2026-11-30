@@ -1787,9 +1787,10 @@ const LIST_CSS = `
 .mj-meta {
 	font-size: 12.5px; line-height: 1.4; color: var(--joplin-color-faded);
 	display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+	overflow-wrap: anywhere;
 }
 .mj-meta.-one { -webkit-line-clamp: 1; }
-.mj-date { font-weight: 600; color: var(--joplin-color); opacity: 0.72; margin-right: 6px; }
+.mj-date { font-weight: 600; color: var(--joplin-color); opacity: 0.72; margin-right: 6px; white-space: nowrap; }
 .mj-tags { display: flex; gap: 4px; overflow: hidden; white-space: nowrap; }
 .mj-tag {
 	font-size: 11px; line-height: 1.5; padding: 0 7px; border-radius: 999px;
