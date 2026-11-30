@@ -404,6 +404,10 @@ div:has(> #CodeMirrorToolbar) { border-bottom: 2px solid var(--c-border) !import
 /* Divider bars between panels */
 .rli-sideBar { border-right: 1px solid var(--c-border) !important; }
 .rli-noteList { border-right: 1px solid var(--c-border) !important; }
+/* When the note list shares its column with a plugin panel (Pinned), the separator goes on the whole
+   column, top to bottom, instead of starting under the panel */
+.resizableLayoutItem[class*="rli-tempContainer"]:has(> .rli-noteList) { border-right: 1px solid var(--c-border) !important; }
+.resizableLayoutItem[class*="rli-tempContainer"] > .rli-noteList { border-right: none !important; }
 
 /* Lucide notebook icons: on desktop (light theme) they're darkened to the UI gray */
 .sidebar .list-item img {
