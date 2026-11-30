@@ -11,7 +11,7 @@ html, body {
 	user-select: none;
 	-webkit-user-select: none;
 }
-.mp-wrap { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 4px 8px 4px 8px; border-bottom: 1px solid var(--mn-border); }
+.mp-wrap { display: flex; flex-direction: column; height: 100%; box-sizing: border-box; padding: 4px 8px 4px 8px; }
 .mp-section + .mp-section { margin-top: 6px; }
 .mp-head {
 	display: flex;
