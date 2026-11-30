@@ -33,6 +33,10 @@ const I18N = {
 		"sectionDesc": "Los cambios se aplican al reiniciar Joplin (Archivo > Salir y volver a abrir). Los colores van en formato #RRGGBB; si uno no es válido se usa el original.",
 		"mode": "Modo de color",
 		"modeAuto": "Automático (sigue a Windows)",
+		"preset": "Estilo de colores (modo claro)",
+		"presetDesc": "Gris: barra lateral gris y paneles claros. Barra lateral oscura: libretas sobre fondo oscuro, lista y editor claros. Con Barra lateral oscura no se usan los fondos y separadores del modo claro de abajo.",
+		"presetGray": "Gris",
+		"presetDarkSide": "Barra lateral oscura",
 		"modeLight": "Siempre claro",
 		"modeDark": "Siempre oscuro",
 		"noteFont": "Fuente de las notas",
@@ -68,6 +72,10 @@ const I18N = {
 		"sectionDesc": "Changes apply after restarting Joplin (File > Quit and open it again). Colors use the #RRGGBB format; an invalid one falls back to the original.",
 		"mode": "Color mode",
 		"modeAuto": "Automatic (follows the system)",
+		"preset": "Color style (light mode)",
+		"presetDesc": "Gray: gray sidebar and light panels. Dark sidebar: notebooks on a dark background, light note list and editor. With Dark sidebar, the light-mode backgrounds and separators below are not used.",
+		"presetGray": "Gray",
+		"presetDarkSide": "Dark sidebar",
 		"modeLight": "Always light",
 		"modeDark": "Always dark",
 		"noteFont": "Note font",
@@ -122,6 +130,11 @@ async function registerSettings() {
 			value: 'auto', type: T.String, section: SECTION, public: true, isEnum: true,
 			label: t('mode'),
 			options: { auto: t('modeAuto'), light: t('modeLight'), dark: t('modeDark') },
+		},
+		lightPreset: {
+			value: 'gray', type: T.String, section: SECTION, public: true, isEnum: true,
+			label: t('preset'), description: t('presetDesc'),
+			options: { gray: t('presetGray'), darkSidebar: t('presetDarkSide') },
 		},
 		noteFont: {
 			value: 'plex', type: T.String, section: SECTION, public: true, isEnum: true,
@@ -233,6 +246,26 @@ function wrapByMode(light, dark, mode) {
 	return light + '\n@media (prefers-color-scheme: dark) {\n' + dark + '\n}\n';
 }
 
+const DARK_SIDEBAR_PRESET = { side: '#1F2023', list: '#F6F6F7', bg: '#FFFFFF', border: '#E3E3E6' };
+const DARK_SIDEBAR_CSS = `
+/* Color style: dark sidebar */
+.rli-sideBar, .sidebar {
+  --c-text: #E4E5E8; --c-text-2: #B4B6BB; --c-text-3: #8B8E94; --c-icon: #A9ACB2;
+  --c-sel: #34363B; --c-hover: #2A2C30; --c-guide: rgba(255,255,255,0.10);
+  --joplin-color: #E4E5E8; --joplin-color-faded: #8B8E94;
+}
+.rli-sideBar { border-right-color: #2E3034 !important; }
+.sidebar .list-item-depth-1 .title { color: #F2F3F5 !important; }
+.sidebar .list-item-depth-2 .title { color: #E4E5E8 !important; }
+.sidebar .list-item-depth-3 .title, .sidebar .list-item-depth-4 .title,
+.sidebar .list-item-depth-5 .title, .sidebar .list-item-depth-6 .title { color: #C9CBD0 !important; }
+.sidebar .list-item-depth-3 .fa-folder, .sidebar .list-item-depth-4 .fa-folder,
+.sidebar .list-item-depth-5 .fa-folder { color: #A9ACB2 !important; }
+.sidebar > div:last-child { border-top-color: #2E3034 !important; }
+.sidebar .list-item img { filter: brightness(1.6) !important; }
+.sidebar .list-item-depth-1 .list-item img { filter: brightness(1.9) !important; }
+`;
+
 // Lighten (+) or darken (-) a #RRGGBB color by a fraction
 function shade(hex, f) {
 	const n = parseInt(hex.slice(1, 7), 16);
@@ -245,7 +278,7 @@ async function build() {
 	const installDir = await joplin.plugins.installationDir();
 	const dataDir = await joplin.plugins.dataDir();
 	const s = {};
-	for (const k of ['mode', 'noteFont', 'noteFontSize', 'sidebarFontSize', 'sidebarRowHeight', 'uiFont', 'treeLines', 'boldTopLevel', 'topLevelSpacing', 'tintImageIcons', 'compactParagraphs',
+	for (const k of ['mode', 'lightPreset', 'noteFont', 'noteFontSize', 'sidebarFontSize', 'sidebarRowHeight', 'uiFont', 'treeLines', 'boldTopLevel', 'topLevelSpacing', 'tintImageIcons', 'compactParagraphs',
 		'lightBg', 'lightSidebar', 'lightList', 'lightSelected', 'lightHover', 'lightBorder', 'darkSidebar', 'darkEditor', 'darkSelected', 'darkHover']) {
 		s[k] = await joplin.settings.value(k);
 	}
@@ -254,6 +287,9 @@ async function build() {
 		bg: pick(s.lightBg, DEFAULTS.lightBg), side: pick(s.lightSidebar, DEFAULTS.lightSidebar), list: pick(s.lightList, DEFAULTS.lightList),
 		sel: pick(s.lightSelected, DEFAULTS.lightSelected), hover: pick(s.lightHover, DEFAULTS.lightHover), border: pick(s.lightBorder, DEFAULTS.lightBorder),
 	};
+	// "Dark sidebar" color style (light mode only): dark notebooks panel, light list and editor
+	const darkSide = s.lightPreset === 'darkSidebar';
+	if (darkSide) Object.assign(L, DARK_SIDEBAR_PRESET);
 	const D = {
 		side: pick(s.darkSidebar, '#1F1F1F'), ed: pick(s.darkEditor, '#191919'),
 		sel: pick(s.darkSelected, '#404040'), hover: pick(s.darkHover, '#303030'),
@@ -276,6 +312,7 @@ async function build() {
 .sidebar { --c-sel: ${shade(L.side, -0.075)}; --c-hover: ${shade(L.side, -0.04)}; }
 .cm-editor .cm-content { font-size: ${size}px !important; }
 `;
+	if (darkSide) lightExtra += DARK_SIDEBAR_CSS;
 	if (!s.treeLines) lightExtra += `.sidebar .list-item-wrapper { background-image: none !important; }\n`;
 	if (!s.boldTopLevel) lightExtra += `.sidebar .list-item-depth-1 .title { font-size: var(--mj-side-size, 14px) !important; font-weight: 450 !important; color: var(--c-text) !important; }\n`;
 	if (!s.topLevelSpacing) lightExtra += `.sidebar .list-item-wrapper:not(.all-notes):not(.sidebar-header-container) + .list-item-depth-1 { height: var(--mj-side-row, 32px) !important; padding-top: 0 !important; }
@@ -293,7 +330,8 @@ async function build() {
 	chrome = `/* Generated by Modern Joplin - Theme — do not edit by hand */\n${faces}\n:root { --mj-side-size: ${sideSize}px; --mj-side-row: ${sideRow}px; }\n` + wrapByMode(c.rest + lightExtra, c.dark + darkExtra, s.mode);
 	// Color icons (they carry an invisible marker in the PNG): never tinted, in any mode
 	const COLOR_ICON = 'AAAAIHRFWHRDb21tZW50AG1vZGVybi1qb3BsaW46Y29sb3It';
-	chrome += `\n/* Color icons: no filter */\n.sidebar .list-item img[src*="${COLOR_ICON}"], .sidebar .list-item-depth-1 .list-item img[src*="${COLOR_ICON}"] { filter: none !important; }\n`;
+	const colorIconFilter = darkSide ? 'brightness(1.5) saturate(1.15)' : 'none';
+	chrome += `\n/* Color icons: no filter */\n.sidebar .list-item img[src*="${COLOR_ICON}"], .sidebar .list-item-depth-1 .list-item img[src*="${COLOR_ICON}"] { filter: ${colorIconFilter} !important; }\n`;
 
 	// ---------- Note viewer / rich text editor ----------
 	let note = (await fs.readFile(installDir + '/note.base.css', 'utf8'))

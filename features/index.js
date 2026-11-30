@@ -47,6 +47,8 @@ async function readTheme() {
 		uiFont: 'system',
 		faces: '',
 	};
+	// Theme's "Dark sidebar" color style: light list and white editor
+	if ((await themeValue('lightPreset', 'gray')) === 'darkSidebar') Object.assign(theme.L, { list: '#F6F6F7', bg: '#FFFFFF', border: '#E3E3E6' });
 	const wanted = await themeValue('uiFont', null);
 	if (wanted && UI_FONTS[wanted]) {
 		theme.uiFont = wanted;
