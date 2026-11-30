@@ -403,11 +403,11 @@ div:has(> #CodeMirrorToolbar) { border-bottom: 1px solid var(--c-border) !import
 
 /* Divider bars between panels */
 .rli-sideBar { border-right: 1px solid var(--c-border) !important; }
-.rli-noteList { border-right: 1px solid var(--c-border) !important; }
-/* When the note list shares its column with a plugin panel (Pinned), the separator goes on the whole
-   column, top to bottom, instead of starting under the panel */
-.resizableLayoutItem[class*="rli-tempContainer"]:has(> .rli-noteList) { border-right: 1px solid var(--c-border) !important; }
-.resizableLayoutItem[class*="rli-tempContainer"] > .rli-noteList { border-right: none !important; }
+.rli-noteList { border-right: 1px solid var(--c-border) !important; box-sizing: border-box !important; }
+/* The Pinned panel (Modern Joplin - Features) sits above the note list in the same column:
+   it gets the same right border, so the separator is one line from top to bottom.
+   (A border on the column itself is hidden under the note list, which is as wide as the column.) */
+.resizableLayoutItem[class*="-modernjoplin.pinned"] { border-right: 1px solid var(--c-border) !important; box-sizing: border-box !important; }
 /* Line under the Pinned panel (Modern Joplin - Features): full column width, up to the separator */
 .resizableLayoutItem[class*="-modernjoplin.pinned"] { border-bottom: 1px solid var(--c-border) !important; }
 
