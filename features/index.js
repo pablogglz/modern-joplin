@@ -48,7 +48,7 @@ async function readTheme() {
 		faces: '',
 	};
 	// Theme's "Note as a sheet of paper": the editor area (tab bar, outline) is gray
-	if ((await themeValue('paperSheet', true)) !== false) {
+	if ((await themeValue('paperSheet', false)) === true) {
 		theme.L.desk = '#EBEBEB'; theme.L.tabSel = '#FFFFFF'; theme.D.desk = '#131313';
 	}
 	// Theme's "Dark sidebar" color style: light list and white editor

@@ -136,7 +136,7 @@ async function registerSettings() {
 			options: { auto: t('modeAuto'), light: t('modeLight'), dark: t('modeDark') },
 		},
 		paperSheet: {
-			value: true, type: T.Bool, section: SECTION, public: true,
+			value: false, type: T.Bool, section: SECTION, public: true,
 			label: t('paper'), description: t('paperDesc'),
 		},
 		lightPreset: {
