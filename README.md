@@ -37,4 +37,4 @@ Packages are written to `dist/`. To publish a release, run the *Release* workflo
 
 ## Licenses
 
-MIT (see each plugin's `LICENSE`). Lucide icons (ISC) and the Inter, IBM Plex Sans and Source Serif 4 fonts (OFL) are in `*/licenses/`.
+MIT (see each plugin's `LICENSE`). Lucide icons (ISC) and the Atkinson Hyperlegible Next, Inter, IBM Plex Sans and Source Serif 4 fonts (OFL) are in `*/licenses/`.

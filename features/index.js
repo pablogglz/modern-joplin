@@ -9,6 +9,7 @@ const HEX = /^#[0-9a-fA-F]{3,8}$/;
 
 const UI_FONTS = {
 	inter: { family: 'Inter Var', files: 'inter', weights: '100 900', stack: '"Inter Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
+	atkinson: { family: 'Atkinson Hyperlegible Next Var', files: 'atkinson-hyperlegible-next', weights: '200 800', stack: '"Atkinson Hyperlegible Next Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	plex: { family: 'IBM Plex Sans Var', files: 'ibm-plex-sans', weights: '100 700', stack: '"IBM Plex Sans Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	system: { family: null, files: null, weights: null, stack: 'system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", sans-serif' },
 };

@@ -9,6 +9,7 @@ const T = { Int: 1, String: 2, Bool: 3 };
 const FONTS = {
 	inter: { family: 'Inter Var', files: 'inter', weights: '100 900', stack: '"Inter Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	plex: { family: 'IBM Plex Sans Var', files: 'ibm-plex-sans', weights: '100 700', stack: '"IBM Plex Sans Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
+	atkinson: { family: 'Atkinson Hyperlegible Next Var', files: 'atkinson-hyperlegible-next', weights: '200 800', stack: '"Atkinson Hyperlegible Next Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	serif: { family: 'Source Serif Var', files: 'source-serif-4', weights: '100 900', stack: '"Source Serif Var", Georgia, serif' },
 	system: { family: null, files: null, weights: null, stack: 'system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", sans-serif' },
 };
@@ -145,9 +146,9 @@ async function registerSettings() {
 			options: { gray: t('presetGray'), darkSidebar: t('presetDarkSide') },
 		},
 		noteFont: {
-			value: 'plex', type: T.String, section: SECTION, public: true, isEnum: true,
+			value: 'atkinson', type: T.String, section: SECTION, public: true, isEnum: true,
 			label: t('noteFont'),
-			options: { plex: 'IBM Plex Sans', inter: 'Inter', serif: t('serif'), system: t('system') },
+			options: { atkinson: 'Atkinson Hyperlegible Next', plex: 'IBM Plex Sans', inter: 'Inter', serif: t('serif'), system: t('system') },
 		},
 		noteFontSize: {
 			value: 16, type: T.Int, section: SECTION, public: true, minimum: 12, maximum: 24, step: 1,
@@ -167,9 +168,9 @@ async function registerSettings() {
 			description: t('resetSideDesc'),
 		},
 		uiFont: {
-			value: 'inter', type: T.String, section: SECTION, public: true, isEnum: true,
+			value: 'atkinson', type: T.String, section: SECTION, public: true, isEnum: true,
 			label: t('uiFont'),
-			options: { inter: 'Inter', plex: 'IBM Plex Sans', system: t('system') },
+			options: { atkinson: 'Atkinson Hyperlegible Next', inter: 'Inter', plex: 'IBM Plex Sans', system: t('system') },
 		},
 		treeLines: { value: true, type: T.Bool, section: SECTION, public: true, label: t('treeLines') },
 		boldTopLevel: { value: true, type: T.Bool, section: SECTION, public: true, label: t('boldTop') },
