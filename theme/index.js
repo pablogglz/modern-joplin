@@ -33,6 +33,8 @@ const I18N = {
 		"sectionDesc": "Los cambios se aplican al reiniciar Joplin (Archivo > Salir y volver a abrir). Los colores van en formato #RRGGBB; si uno no es válido se usa el original.",
 		"mode": "Modo de color",
 		"modeAuto": "Automático (sigue a Windows)",
+		"paper": "Nota como hoja de papel",
+		"paperDesc": "La nota se ve como una hoja blanca centrada sobre un fondo gris (como en Word o Pages).",
 		"preset": "Estilo de colores (modo claro)",
 		"presetDesc": "Gris: barra lateral gris y paneles claros. Barra lateral oscura: libretas sobre fondo oscuro, lista y editor claros. Con Barra lateral oscura no se usan los fondos y separadores del modo claro de abajo.",
 		"presetGray": "Gris",
@@ -72,6 +74,8 @@ const I18N = {
 		"sectionDesc": "Changes apply after restarting Joplin (File > Quit and open it again). Colors use the #RRGGBB format; an invalid one falls back to the original.",
 		"mode": "Color mode",
 		"modeAuto": "Automatic (follows the system)",
+		"paper": "Note as a sheet of paper",
+		"paperDesc": "The note looks like a white sheet centered on a gray background (like Word or Pages).",
 		"preset": "Color style (light mode)",
 		"presetDesc": "Gray: gray sidebar and light panels. Dark sidebar: notebooks on a dark background, light note list and editor. With Dark sidebar, the light-mode backgrounds and separators below are not used.",
 		"presetGray": "Gray",
@@ -130,6 +134,10 @@ async function registerSettings() {
 			value: 'auto', type: T.String, section: SECTION, public: true, isEnum: true,
 			label: t('mode'),
 			options: { auto: t('modeAuto'), light: t('modeLight'), dark: t('modeDark') },
+		},
+		paperSheet: {
+			value: true, type: T.Bool, section: SECTION, public: true,
+			label: t('paper'), description: t('paperDesc'),
 		},
 		lightPreset: {
 			value: 'gray', type: T.String, section: SECTION, public: true, isEnum: true,
@@ -246,6 +254,32 @@ function wrapByMode(light, dark, mode) {
 	return light + '\n@media (prefers-color-scheme: dark) {\n' + dark + '\n}\n';
 }
 
+// "Note as a sheet of paper": the editor area is gray and the note a white sheet in the middle.
+// The white comes from a band painted on the scroller (not from .cm-content), so CodeMirror's
+// selection layer, which sits behind the text, stays visible.
+const PAPER_CSS = `
+/* Note as a sheet of paper */
+.rli-editor, .rli-editor > div, .note-editor-wrapper,
+.note-editor-viewer-row, .note-editor-viewer-row .editor, .cm-editor { background: var(--c-desk) !important; }
+.cm-editor .cm-scroller {
+  --mj-half: min(380px, calc(50% - 24px));
+  background:
+    linear-gradient(to right, transparent calc(50% - var(--mj-half)), var(--c-sheet) calc(50% - var(--mj-half)),
+      var(--c-sheet) calc(50% + var(--mj-half)), transparent calc(50% + var(--mj-half)))
+      0 24px / 100% calc(100% - 24px) no-repeat local,
+    var(--c-desk) !important;
+  padding: 0 24px !important;
+}
+.cm-editor .cm-content {
+  max-width: 760px !important;
+  margin: 24px auto 0 !important;
+  min-height: calc(100% - 24px) !important;
+  padding: 40px 56px 160px !important;
+  box-sizing: border-box !important;
+  box-shadow: var(--c-sheet-shadow) !important;
+}
+`;
+
 const DARK_SIDEBAR_PRESET = { list: '#F6F6F7', bg: '#FFFFFF', border: '#E3E3E6' };
 const DARK_SIDEBAR_CSS = `
 /* Color style: dark sidebar */
@@ -279,7 +313,7 @@ async function build() {
 	const installDir = await joplin.plugins.installationDir();
 	const dataDir = await joplin.plugins.dataDir();
 	const s = {};
-	for (const k of ['mode', 'lightPreset', 'noteFont', 'noteFontSize', 'sidebarFontSize', 'sidebarRowHeight', 'uiFont', 'treeLines', 'boldTopLevel', 'topLevelSpacing', 'tintImageIcons', 'compactParagraphs',
+	for (const k of ['mode', 'paperSheet', 'lightPreset', 'noteFont', 'noteFontSize', 'sidebarFontSize', 'sidebarRowHeight', 'uiFont', 'treeLines', 'boldTopLevel', 'topLevelSpacing', 'tintImageIcons', 'compactParagraphs',
 		'lightBg', 'lightSidebar', 'lightList', 'lightSelected', 'lightHover', 'lightBorder', 'darkSidebar', 'darkEditor', 'darkSelected', 'darkHover']) {
 		s[k] = await joplin.settings.value(k);
 	}
@@ -314,6 +348,7 @@ async function build() {
 .cm-editor .cm-content { font-size: ${size}px !important; }
 `;
 	if (darkSide) lightExtra += DARK_SIDEBAR_CSS;
+	if (s.paperSheet) lightExtra += `:root { --c-desk: #EBEBEB; --c-sheet: #FFFFFF; --c-sheet-shadow: 0 1px 3px rgba(0,0,0,.08), 0 10px 30px rgba(0,0,0,.06); }\n` + PAPER_CSS;
 	if (!s.treeLines) lightExtra += `.sidebar .list-item-wrapper { background-image: none !important; }\n`;
 	if (!s.boldTopLevel) lightExtra += `.sidebar .list-item-depth-1 .title { font-size: var(--mj-side-size, 14px) !important; font-weight: 450 !important; color: var(--c-text) !important; }\n`;
 	if (!s.topLevelSpacing) lightExtra += `.sidebar .list-item-wrapper:not(.all-notes):not(.sidebar-header-container) + .list-item-depth-1 { height: var(--mj-side-row, 32px) !important; padding-top: 0 !important; }
@@ -324,6 +359,7 @@ async function build() {
 /* User settings: dark colors */
 :root { --c-bg: ${D.ed}; --c-list: ${D.side}; --c-sidebar: ${D.side}; --c-sel: ${D.sel}; --c-hover: ${D.hover}; }
 `;
+	if (s.paperSheet) darkExtra += `:root { --c-desk: #131313; --c-sheet: #1E1E1E; --c-sheet-shadow: 0 0 0 1px #2A2A2A, 0 10px 30px rgba(0,0,0,.35); }\n`;
 	if (!s.tintImageIcons) darkExtra += `.sidebar .list-item img, .sidebar .list-item-depth-1 .list-item img { filter: none !important; }\n`;
 
 	const sideSize = Math.min(18, Math.max(11, Number(s.sidebarFontSize) || 13));
