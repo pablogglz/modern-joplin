@@ -36,8 +36,8 @@ async function readTheme() {
 	const theme = {
 		L: {
 			bg: pick(await themeValue('lightBg'), '#FAFAFA'), sel: pick(await themeValue('lightSelected'), '#E1E1E1'),
-			hover: pick(await themeValue('lightHover'), '#EDEDED'), border: pick(await themeValue('lightBorder'), '#CFCFCF'),
-			list: pick(await themeValue('lightList'), '#F4F4F4'),
+			hover: pick(await themeValue('lightHover'), '#EDEDED'), border: pick(await themeValue('lightBorder'), '#F3F3F3'),
+			list: pick(await themeValue('lightList'), '#FAFAFA'),
 		},
 		D: {
 			side: pick(await themeValue('darkSidebar'), '#1F1F1F'), ed: pick(await themeValue('darkEditor'), '#191919'),
