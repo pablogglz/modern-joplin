@@ -36,7 +36,7 @@ async function readTheme() {
 	const theme = {
 		L: {
 			bg: pick(await themeValue('lightBg'), '#FAFAFA'), sel: pick(await themeValue('lightSelected'), '#E1E1E1'),
-			hover: pick(await themeValue('lightHover'), '#EDEDED'), border: pick(await themeValue('lightBorder'), '#F3F3F3'),
+			hover: pick(await themeValue('lightHover'), '#EDEDED'), border: pick(await themeValue('lightBorder'), '#D4D4D4'),
 			list: pick(await themeValue('lightList'), '#FAFAFA'),
 		},
 		D: {
@@ -394,7 +394,7 @@ async function loadTabs() {
 
 function tabsStyle(theme) {
 	const light = `--mn-bar:${theme.L.desk || theme.L.bg};--mn-sel:${theme.L.tabSel || theme.L.sel};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.08);--mn-border:${theme.L.border};--mn-text:#1F1E1D;--mn-text2:#5E5D59;--mn-text3:#85837D;`;
-	const dark = `--mn-bar:${theme.D.desk || theme.D.ed};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#2C2C2C;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;`;
+	const dark = `--mn-bar:${theme.D.desk || theme.D.ed};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#383838;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;`;
 	const common = `--mn-font:${FONTS[theme.uiFont].stack};--mn-maxw:${Tabs.maxWidth}px;`;
 	let css = theme.faces + `:root{${common}${theme.mode === 'dark' ? dark : light}}`;
 	if (theme.mode === 'auto') css += `@media (prefers-color-scheme: dark){:root{${dark}}}`;
@@ -1069,7 +1069,7 @@ async function startPinned(theme) {
 	// If tags are turned off, turning them back on starts from the desktop's pinned notes
 	if (!Pinned.useTags) await joplin.settings.setValue('pinnedTagsReady', false);
 	const light = `--mn-bar:${theme.L.list};--mn-sel:${theme.L.sel};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.08);--mn-border:${theme.L.border};--mn-text:#1F1E1D;--mn-text2:#5E5D59;--mn-text3:#85837D;--mn-drop:#8A8985;`;
-	const dark = `--mn-bar:${theme.D.side};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#2C2C2C;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;--mn-drop:#9A9A9A;`;
+	const dark = `--mn-bar:${theme.D.side};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#383838;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;--mn-drop:#9A9A9A;`;
 	let css = theme.faces + `:root{--mn-font:${FONTS[theme.uiFont].stack};${theme.mode === 'dark' ? dark : light}}`;
 	if (theme.mode === 'auto') css += `@media (prefers-color-scheme: dark){:root{${dark}}}`;
 	Pinned.style = `<style>${css}</style>`;
@@ -1356,7 +1356,7 @@ async function startOutline(theme) {
 	Outline.visible = (await joplin.settings.value('outlineVisible')) !== false;
 	Outline.autoHide = !!(await joplin.settings.value('outlineAutoHide'));
 	const light = `--mn-bar:${theme.L.desk || theme.L.bg};--mn-hover:${theme.L.hover};--mn-border:${theme.L.border};--mn-text:#1F1E1D;--mn-text2:#5E5D59;--mn-text3:#85837D;`;
-	const dark = `--mn-bar:${theme.D.desk || theme.D.ed};--mn-hover:${theme.D.hover};--mn-border:#2C2C2C;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;`;
+	const dark = `--mn-bar:${theme.D.desk || theme.D.ed};--mn-hover:${theme.D.hover};--mn-border:#383838;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;`;
 	let css = theme.faces + `:root{--mn-font:${FONTS[theme.uiFont].stack};${theme.mode === 'dark' ? dark : light}}`;
 	if (theme.mode === 'auto') css += `@media (prefers-color-scheme: dark){:root{${dark}}}`;
 	Outline.style = `<style>${css}</style>`;
