@@ -246,24 +246,25 @@ function wrapByMode(light, dark, mode) {
 	return light + '\n@media (prefers-color-scheme: dark) {\n' + dark + '\n}\n';
 }
 
-const DARK_SIDEBAR_PRESET = { side: '#1F2023', list: '#F6F6F7', bg: '#FFFFFF', border: '#E3E3E6' };
+const DARK_SIDEBAR_PRESET = { list: '#F6F6F7', bg: '#FFFFFF', border: '#E3E3E6' };
 const DARK_SIDEBAR_CSS = `
 /* Color style: dark sidebar */
-.rli-sideBar, .sidebar {
+.rli-sideBar, .rli-sideBar .sidebar {
+  --c-sidebar: #1F2023;
   --c-text: #E4E5E8; --c-text-2: #B4B6BB; --c-text-3: #8B8E94; --c-icon: #A9ACB2;
   --c-sel: #34363B; --c-hover: #2A2C30; --c-guide: rgba(255,255,255,0.10);
   --joplin-color: #E4E5E8; --joplin-color-faded: #8B8E94;
 }
 .rli-sideBar { border-right-color: #2E3034 !important; }
-.sidebar .list-item-depth-1 .title { color: #F2F3F5 !important; }
-.sidebar .list-item-depth-2 .title { color: #E4E5E8 !important; }
-.sidebar .list-item-depth-3 .title, .sidebar .list-item-depth-4 .title,
-.sidebar .list-item-depth-5 .title, .sidebar .list-item-depth-6 .title { color: #C9CBD0 !important; }
-.sidebar .list-item-depth-3 .fa-folder, .sidebar .list-item-depth-4 .fa-folder,
-.sidebar .list-item-depth-5 .fa-folder { color: #A9ACB2 !important; }
-.sidebar > div:last-child { border-top-color: #2E3034 !important; }
-.sidebar .list-item img { filter: brightness(1.6) !important; }
-.sidebar .list-item-depth-1 .list-item img { filter: brightness(1.9) !important; }
+.rli-sideBar .sidebar .list-item-depth-1 .title { color: #F2F3F5 !important; }
+.rli-sideBar .sidebar .list-item-depth-2 .title { color: #E4E5E8 !important; }
+.rli-sideBar .sidebar .list-item-depth-3 .title, .rli-sideBar .sidebar .list-item-depth-4 .title,
+.rli-sideBar .sidebar .list-item-depth-5 .title, .rli-sideBar .sidebar .list-item-depth-6 .title { color: #C9CBD0 !important; }
+.rli-sideBar .sidebar .list-item-depth-3 .fa-folder, .rli-sideBar .sidebar .list-item-depth-4 .fa-folder,
+.rli-sideBar .sidebar .list-item-depth-5 .fa-folder { color: #A9ACB2 !important; }
+.rli-sideBar .sidebar > div:last-child { border-top-color: #2E3034 !important; }
+.rli-sideBar .sidebar .list-item img { filter: brightness(1.6) !important; }
+.rli-sideBar .sidebar .list-item-depth-1 .list-item img { filter: brightness(1.9) !important; }
 `;
 
 // Lighten (+) or darken (-) a #RRGGBB color by a fraction
