@@ -308,7 +308,7 @@ const Tabs = {
 	activeId: null,
 	history: [],       // ids of active notes, most recent first
 	style: '',
-	maxWidth: 220,
+	maxWidth: 240,
 	keepOnEdit: false,
 	addMode: 'temporary',
 	closeBehavior: 'last',
@@ -340,7 +340,7 @@ async function registerTabsSettings() {
 			options: { last: tr('closeLast'), left: tr('closeLeft'), right: tr('closeRight') },
 		},
 		tabsShowDates: { value: true, type: T.Bool, section: TABS_SECTION, public: true, label: tr('showDates') },
-		tabsMaxWidth: { value: 220, type: T.Int, section: TABS_SECTION, public: true, minimum: 100, maximum: 400, step: 10, label: tr('maxWidth') },
+		tabsMaxWidth: { value: 240, type: T.Int, section: TABS_SECTION, public: true, minimum: 100, maximum: 400, step: 10, label: tr('maxWidth') },
 		tabsUnpinBehavior: { value: 'keep', type: T.String, section: TABS_SECTION, public: false, label: tr('hiddenObsolete') },
 		tabsState: { value: '', type: T.String, section: TABS_SECTION, public: false, label: tr('hiddenState') },
 		tabsImported: { value: false, type: T.Bool, section: TABS_SECTION, public: false, label: tr('hiddenImported') },
@@ -600,7 +600,7 @@ async function switchTab(step) {
 
 async function startTabs(theme) {
 	if (!(await joplin.settings.value('tabsEnabled'))) return;
-	Tabs.maxWidth = Math.min(400, Math.max(100, Number(await joplin.settings.value('tabsMaxWidth')) || 220));
+	Tabs.maxWidth = Math.min(400, Math.max(100, Number(await joplin.settings.value('tabsMaxWidth')) || 240));
 	Tabs.keepOnEdit = !!(await joplin.settings.value('tabsAutoPin'));
 	Tabs.addMode = (await joplin.settings.value('tabsAddBehavior')) || 'temporary';
 	Tabs.closeBehavior = (await joplin.settings.value('tabsCloseBehavior')) || 'last';

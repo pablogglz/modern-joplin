@@ -56,11 +56,13 @@ html, body {
 	display: flex;
 	align-items: center;
 	gap: 4px;
-	flex: 0 1 auto;
+	/* Same width for every tab, like Windows Explorer; they shrink when there's no room */
+	flex: 0 1 var(--mn-maxw);
+	width: var(--mn-maxw);
 	box-sizing: border-box;
-	height: 38px;
-	max-height: calc(100% - 6px);
-	min-width: 96px;
+	height: 40px;
+	max-height: calc(100% - 4px);
+	min-width: 110px;
 	max-width: var(--mn-maxw);
 	padding: 0 8px 0 14px;
 	border-radius: 10px 10px 0 0;
