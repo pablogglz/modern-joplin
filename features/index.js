@@ -93,6 +93,7 @@ const I18N = {
 		hiddenState: "Pestañas abiertas y fijadas",
 		hiddenImported: "Importación de pestañas hecha",
 		untitled: "Sin título",
+		listLabel: "Modern Joplin",
 		unpin: "Desfijar",
 		pin: "Fijar",
 		close: "Cerrar",
@@ -190,6 +191,7 @@ const I18N = {
 		hiddenState: "Open and pinned tabs",
 		hiddenImported: "Tab import done",
 		untitled: "Untitled",
+		listLabel: "Modern Joplin",
 		unpin: "Unpin",
 		pin: "Pin",
 		close: "Close",
@@ -1719,6 +1721,115 @@ async function startScroll() {
 	await scrollOnSelection();
 }
 
+// =====================================================================
+//  Note list: clear title, discreet date and excerpt, separator lines
+//  (replaces the "Note list (Preview)" plugin; pick it with the list-style button)
+// =====================================================================
+const LIST_HEIGHT = 86;
+
+// Plain-text excerpt from Markdown (no headings marks, links, images, code, HTML…)
+function excerpt(body, max = 220) {
+	let t = String(body || '');
+	t = t.replace(/^---\n[\s\S]*?\n---\n/, '');              // front matter
+	t = t.replace(/```[\s\S]*?```/g, ' ');                    // code blocks
+	t = t.replace(/<[^>]+>/g, ' ');                           // HTML
+	t = t.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ');              // images
+	t = t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');            // links -> text
+	t = t.replace(/^\s{0,3}(#{1,6}\s+|>\s?|[-*+]\s+\[[ xX]\]\s+|[-*+]\s+|\d+[.)]\s+)/gm, ''); // block marks
+	t = t.replace(/^\s*\|?[-:| ]+\|[-:| ]*$/gm, ' ');         // table rules
+	t = t.replace(/[*_~`|]+/g, '');                           // inline marks, table pipes
+	t = t.replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
+	return t.length > max ? t.slice(0, max) + '…' : t;
+}
+
+function listDate(ms) {
+	if (!ms) return '';
+	const d = new Date(ms), now = new Date();
+	const days = Math.floor((new Date(now.toDateString()) - new Date(d.toDateString())) / 86400000);
+	if (days === 0) return d.toLocaleTimeString(LOCALE(), { hour: '2-digit', minute: '2-digit' });
+	if (days === 1) return LANG === 'es' ? 'Ayer' : 'Yesterday';
+	if (days < 7) return d.toLocaleDateString(LOCALE(), { weekday: 'long' }).replace(/^./, c => c.toUpperCase());
+	return d.toLocaleDateString(LOCALE(), d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
+}
+
+const LIST_CSS = `
+> .mj-row {
+	box-sizing: border-box; height: 100%; width: 100%;
+	padding: 0 6px;
+}
+> .mj-row > .mj-card {
+	position: relative; box-sizing: border-box; height: 100%;
+	display: flex; flex-direction: column; justify-content: center; gap: 3px;
+	padding: 9px 12px 9px 14px;
+	border-bottom: 1px solid rgba(128,128,128,0.16);
+	border-radius: 8px; overflow: hidden;
+}
+> .mj-row.-selected > .mj-card { background: rgba(128,128,128,0.17); border-bottom-color: transparent; }
+> .mj-row.-selected > .mj-card::before {
+	content: ""; position: absolute; left: 4px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px;
+	background: var(--joplin-color);
+}
+> .mj-row:not(.-selected):hover > .mj-card { background: rgba(128,128,128,0.08); }
+.mj-title {
+	display: flex; align-items: center; gap: 7px; min-width: 0;
+	font-size: 14.5px; font-weight: 650; line-height: 1.35; color: var(--joplin-color);
+}
+.mj-title > .mj-text { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mj-title input { margin: 0; flex: none; }
+.mj-row.-done .mj-text { text-decoration: line-through; opacity: 0.55; }
+.mj-meta {
+	font-size: 12.5px; line-height: 1.4; color: var(--joplin-color-faded);
+	display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.mj-meta.-one { -webkit-line-clamp: 1; }
+.mj-date { font-weight: 600; color: var(--joplin-color); opacity: 0.72; margin-right: 6px; }
+.mj-tags { display: flex; gap: 4px; overflow: hidden; white-space: nowrap; }
+.mj-tag {
+	font-size: 11px; line-height: 1.5; padding: 0 7px; border-radius: 999px;
+	background: rgba(128,128,128,0.14); color: var(--joplin-color-faded);
+}
+`;
+
+const LIST_TEMPLATE = `
+<div class="mj-row {{#item.selected}}-selected{{/item.selected}} {{#done}}-done{{/done}}">
+	<div class="mj-card">
+		<div class="mj-title">
+			{{#note.is_todo}}<input data-id="mjTodo" type="checkbox" {{#done}}checked{{/done}} />{{/note.is_todo}}
+			<span class="mj-text">{{{titleHtml}}}</span>
+		</div>
+		<div class="mj-meta {{#hasTags}}-one{{/hasTags}}"><span class="mj-date">{{date}}</span>{{excerpt}}</div>
+		{{#hasTags}}<div class="mj-tags">{{#tags}}<span class="mj-tag">{{.}}</span>{{/tags}}</div>{{/hasTags}}
+	</div>
+</div>`;
+
+async function startNoteList() {
+	await joplin.views.noteList.registerRenderer({
+		id: 'modernList',
+		label: async () => tr('listLabel'),
+		flow: 'topToBottom',
+		itemSize: { width: 0, height: LIST_HEIGHT },
+		dependencies: ['note.id', 'item.selected', 'note.titleHtml', 'note.title', 'note.body', 'note.user_updated_time', 'note.tags', 'note.is_todo', 'note.todo_completed'],
+		itemCss: LIST_CSS,
+		itemTemplate: LIST_TEMPLATE,
+		onRenderNote: async (props) => {
+			const n = props.note;
+			// Pin tags are already shown by the "Pinned" panel: leave them out here
+			const tags = (n.tags || []).map(t => (typeof t === 'string' ? t : t.title)).filter(t => t && !t.includes('📌'));
+			return {
+				...props,
+				titleHtml: n.titleHtml || esc(n.title || tr('untitled')),
+				date: listDate(n.user_updated_time),
+				excerpt: excerpt(n.body),
+				done: !!(n.is_todo && n.todo_completed),
+				tags, hasTags: tags.length > 0,
+			};
+		},
+		onChange: async (ev) => {
+			if (ev.elementId === 'mjTodo') await joplin.data.put(['notes', ev.noteId], null, { todo_completed: ev.value ? Date.now() : 0 });
+		},
+	});
+}
+
 joplin.plugins.register({
 	onStart: async function () {
 		await detectLang();
@@ -1737,5 +1848,6 @@ joplin.plugins.register({
 		try { await startDaily(); } catch (e) { console.error('Modern Joplin Features (nota diaria):', e); }
 		try { await startStyles(theme); } catch (e) { console.error('Modern Joplin Features (Aa):', e); }
 		try { await startScroll(); } catch (e) { console.error('Modern Joplin Features (posición):', e); }
+		try { await startNoteList(); } catch (e) { console.error('Modern Joplin Features (lista):', e); }
 	},
 });
