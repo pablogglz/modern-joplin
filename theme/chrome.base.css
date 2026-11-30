@@ -78,6 +78,11 @@ body, .rli-root { font-family: var(--c-font) !important; background: var(--c-bg)
 .resizableLayoutItem { border-color: var(--c-border) !important; }
 
 /* ---------- Sidebar ---------- */
+/* Sync area at the bottom: separated from the notebook list by a thin line */
+.sidebar > div:last-child {
+  border-top: 1px solid rgba(128,128,128,0.22) !important;
+  padding-top: 6px !important;
+}
 .sidebar { padding: 8px 10px 0 10px !important; }
 
 .sidebar .list-item-wrapper {
