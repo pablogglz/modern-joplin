@@ -417,6 +417,12 @@ div:has(> #CodeMirrorToolbar) { border-bottom: 1px solid var(--c-border) !import
 .resizableLayoutItem[class*="-modernjoplin.pinned"] { border-bottom: 1px solid var(--c-border) !important; }
 /* Joplin adds its own bottom border to plugin panels (.plugin-user-webview.-border-bottom): drop it, or the line is doubled */
 .resizableLayoutItem[class*="-modernjoplin.pinned"] .plugin-user-webview.-border-bottom { border-bottom: none !important; }
+/* Pinned panel: the space around its webview takes the note list color, not the editor's */
+.resizableLayoutItem[class*="-modernjoplin.pinned"],
+.resizableLayoutItem[class*="-modernjoplin.pinned"] > div,
+.resizableLayoutItem[class*="-modernjoplin.pinned"] .plugin-user-webview,
+.resizableLayoutItem[class*="-modernjoplin.pinned"] iframe { background: var(--c-list) !important; }
+.resizableLayoutItem[class*="-modernjoplin.pinned"] iframe { display: block; width: 100% !important; height: 100% !important; border: 0 !important; }
 
 /* Lucide notebook icons: on desktop (light theme) they're darkened to the UI gray */
 .sidebar .list-item img {
