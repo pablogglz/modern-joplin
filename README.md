@@ -30,6 +30,10 @@ Packages are written to `dist/`. To publish a release, run the *Release* workflo
 
 ## Install or update
 
+**Windows, one click:** download [`update-windows.bat`](update-windows.bat) and double-click it. It closes Joplin, downloads both plugins from the latest release into your Joplin profile, switches the note list to the plugin's layout and opens Joplin again. Run it again whenever there is a new release.
+
+**By hand:**
+
 1. Joplin › Tools › Options › Plugins › ⚙ › *Install from file* and pick the `.jpl` from `dist/`
    (or copy it into the `plugins` folder of your Joplin profile).
 2. Bump `version` in `manifest.json` on every change so Joplin reloads it.
