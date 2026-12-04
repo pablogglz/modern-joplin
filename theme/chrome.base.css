@@ -126,8 +126,13 @@ body, .rli-root { font-family: var(--c-font) !important; background: var(--c-bg)
 .sidebar .list-item-depth-4 .title,
 .sidebar .list-item-depth-5 .title,
 .sidebar .list-item-depth-6 .title { color: #3A3936 !important; }
+/* Selected: a bit bolder, except top-level notebooks, which are already bold.
+   Static fonts such as Segoe UI only have 600 and 700, so a 600 there swaps
+   Bold for Semibold and the name visibly changes shape on click. */
 .sidebar .list-item-wrapper.-selected .title,
-.sidebar .list-item-wrapper.-selected .list-item { font-weight: 600 !important; color: var(--c-text) !important; }
+.sidebar .list-item-wrapper.-selected .list-item { color: var(--c-text) !important; }
+.sidebar .list-item-wrapper.-selected:not(.list-item-depth-1) .title,
+.sidebar .list-item-wrapper.-selected:not(.list-item-depth-1) .list-item { font-weight: 600 !important; }
 
 /* Top-level notebooks: bold, slightly larger icon */
 .sidebar .list-item-depth-1 .title {
