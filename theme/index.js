@@ -21,7 +21,7 @@ const LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
 
 const DEFAULTS = {
-	lightBg: '#FAFAFA', lightSidebar: '#FAFAFA', lightList: '#FAFAFA', lightSelected: '#E1E1E1', lightHover: '#EDEDED', lightBorder: '#D4D4D4',
+	lightBg: '#FFFFFF', lightSidebar: '#FAFAFD', lightList: '#FAFAFA', lightSelected: '#E1E1E1', lightHover: '#EDEDED', lightBorder: '#D4D4D4',
 	darkSidebar: '#1F1F1F', darkEditor: '#191919', darkSelected: '#404040', darkHover: '#303030',
 };
 const LIGHT_KEYS = ['lightBg', 'lightSidebar', 'lightList', 'lightSelected', 'lightHover', 'lightBorder'];

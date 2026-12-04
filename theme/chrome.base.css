@@ -3,9 +3,9 @@
   --c-font-note: __NOTE_FONT__;
   --c-font-mono: "Cascadia Code", Consolas, monospace;
 
-  --c-bg:        #FAFAFA;   /* editor (warm ivory) */
+  --c-bg:        #FFFFFF;   /* editor */
   --c-list:      #FAFAFA;   /* note list */
-  --c-sidebar:   #FAFAFA;   /* sidebar */
+  --c-sidebar:   #FAFAFD;   /* sidebar */
   --c-band:      #E6E4DD;   /* strip between notebooks */
   --c-border:    #D4D4D4;
   --c-border-2:  #D9D7CF;

@@ -37,7 +37,7 @@ function toFileUrl(dir) {
 async function readTheme() {
 	const theme = {
 		L: {
-			bg: pick(await themeValue('lightBg'), '#FAFAFA'), sel: pick(await themeValue('lightSelected'), '#E1E1E1'),
+			bg: pick(await themeValue('lightBg'), '#FFFFFF'), sel: pick(await themeValue('lightSelected'), '#E1E1E1'),
 			hover: pick(await themeValue('lightHover'), '#EDEDED'), border: pick(await themeValue('lightBorder'), '#D4D4D4'),
 			list: pick(await themeValue('lightList'), '#FAFAFA'),
 		},
