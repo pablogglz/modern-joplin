@@ -35,6 +35,15 @@ The UI is available in **English** and **Spanish** (automatically follows Joplin
 
 ---
 
+## Notebook icons (`icons/`)
+
+The [`icons/`](icons/) folder includes 30 curated **Lucide** icons (ISC license) exported as transparent `64×64` PNGs in neutral gray (`#909090`):
+
+- Readable on **Joplin Mobile** in both light and dark mode.
+- Automatically adapted on **Joplin Desktop** by **Modern Joplin - Theme** (lightened on the dark sidebar / dark mode, darkened on the light sidebar).
+
+To use them: right-click a notebook in Joplin › **Edit** › pick any PNG from `icons/`.
+
 ## Download
 
 Get the two `.jpl` files from the [latest release](../../releases/latest).
