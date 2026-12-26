@@ -411,8 +411,8 @@ async function loadTabs() {
 }
 
 function tabsStyle(theme) {
-	const light = `--mn-bar:${theme.L.desk || '#F4F4F6'};--mn-sel:${theme.L.tabSel || theme.L.bg};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.07);--mn-border:${theme.L.border};--mn-accent:#C98500;--mn-text:#1D1D1F;--mn-text2:#636366;--mn-text3:#8E8E93;`;
-	const dark = `--mn-bar:${theme.D.desk || '#1D1D1F'};--mn-sel:${theme.D.ed};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#323236;--mn-accent:#F5B82E;--mn-text:#F2F2F7;--mn-text2:#98989F;--mn-text3:#6E6E73;`;
+	const light = `--mn-bar:${theme.L.desk || theme.L.bg};--mn-sel:${theme.L.tabSel || theme.L.sel};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.07);--mn-border:${theme.L.border};--mn-accent:#C98500;--mn-text:#1D1D1F;--mn-text2:#636366;--mn-text3:#8E8E93;`;
+	const dark = `--mn-bar:${theme.D.desk || theme.D.ed};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#323236;--mn-accent:#F5B82E;--mn-text:#F2F2F7;--mn-text2:#98989F;--mn-text3:#6E6E73;`;
 	return panelStyle(theme, light, dark, `--mn-maxw:${Tabs.maxWidth}px;`);
 }
 
@@ -1097,7 +1097,7 @@ async function startPinned(theme) {
 	// If tags are turned off, turning them back on starts from the desktop's pinned notes
 	if (!Pinned.useTags) await joplin.settings.setValue('pinnedTagsReady', false);
 	const light = `--mn-bar:${theme.L.list};--mn-sel:${theme.L.sel};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.07);--mn-border:${theme.L.border};--mn-text:#1D1D1F;--mn-text2:#636366;--mn-text3:#8E8E93;--mn-drop:#C98500;`;
-	const dark = `--mn-bar:${theme.D.ed};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#323236;--mn-text:#F2F2F7;--mn-text2:#98989F;--mn-text3:#6E6E73;--mn-drop:#F5B82E;`;
+	const dark = `--mn-bar:#1D1D1F;--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#323236;--mn-text:#F2F2F7;--mn-text2:#98989F;--mn-text3:#6E6E73;--mn-drop:#F5B82E;`;
 	Pinned.style = panelStyle(theme, light, dark);
 
 	Pinned.panel = await joplin.views.panels.create('modernjoplin.pinned');

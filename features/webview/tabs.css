@@ -21,8 +21,8 @@ html, body {
 }
 .mn-tabs {
 	display: flex;
-	align-items: flex-end;
-	gap: 2px;
+	align-items: center;
+	gap: 4px;
 	flex: 1 1 auto;
 	min-width: 0;
 	height: 100%;
@@ -60,12 +60,12 @@ html, body {
 	flex: 0 1 var(--mn-maxw);
 	width: var(--mn-maxw);
 	box-sizing: border-box;
-	height: 40px;
-	max-height: calc(100% - 4px);
+	height: 32px;
+	max-height: calc(100% - 8px);
 	min-width: 110px;
 	max-width: var(--mn-maxw);
-	padding: 0 8px 0 14px;
-	border-radius: 10px 10px 0 0;
+	padding: 0 8px 0 12px;
+	border-radius: 8px;
 	color: var(--mn-text2);
 	cursor: default;
 	transition: background-color .12s ease;
@@ -75,7 +75,6 @@ html, body {
 	background: var(--mn-sel);
 	color: var(--mn-text);
 	font-weight: 500;
-	box-shadow: inset 0 -2px 0 var(--mn-accent, #C98500);
 }
 .mn-tab.temp .mn-title { font-style: italic; }
 
