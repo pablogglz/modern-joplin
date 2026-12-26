@@ -37,11 +37,11 @@ async function readTheme() {
 	const [
 		lightBg, lightSelected, lightHover, lightBorder, lightList,
 		darkSidebar, darkEditor, darkSelected, darkHover,
-		mode, paperSheet, lightPreset, wanted,
+		mode, paperSheet, sidebarStyle, wanted,
 	] = await Promise.all([
 		themeValue('lightBg'), themeValue('lightSelected'), themeValue('lightHover'), themeValue('lightBorder'), themeValue('lightList'),
 		themeValue('darkSidebar'), themeValue('darkEditor'), themeValue('darkSelected'), themeValue('darkHover'),
-		themeValue('mode', 'auto'), themeValue('paperSheet', false), themeValue('lightPreset', 'gray'), themeValue('uiFont', null),
+		themeValue('mode', 'auto'), themeValue('paperSheet', false), themeValue('sidebarStyle', 'darkSidebar'), themeValue('uiFont', null),
 	]);
 	const theme = {
 		L: {
@@ -62,7 +62,7 @@ async function readTheme() {
 		theme.L.desk = '#EBEBEB'; theme.L.tabSel = '#FFFFFF'; theme.D.desk = '#131313';
 	}
 	// Theme's "Dark sidebar" color style: light list and white editor
-	if (lightPreset === 'darkSidebar') Object.assign(theme.L, { list: '#F6F6F7', bg: '#FFFFFF', border: '#E3E3E6' });
+	if (sidebarStyle !== 'gray') Object.assign(theme.L, { list: '#FFFFFF', bg: '#FFFFFF', border: '#E5E5EA' });
 	if (wanted && FONTS[wanted]) {
 		theme.uiFont = wanted;
 		const f = FONTS[wanted];

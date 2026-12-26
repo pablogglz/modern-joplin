@@ -1,5 +1,5 @@
 /* Modern Joplin - Features — "Pinned" section above the note list */
-html, body {
+html, body, #joplin-plugin-content {
 	margin: 0;
 	padding: 0;
 	height: 100%;

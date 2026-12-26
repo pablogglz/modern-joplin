@@ -1,5 +1,5 @@
 /* Modern Joplin - Features — tab bar */
-html, body {
+html, body, #joplin-plugin-content {
 	margin: 0;
 	padding: 0;
 	height: 100%;

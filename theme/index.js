@@ -141,10 +141,10 @@ async function registerSettings() {
 			value: false, type: T.Bool, section: SECTION, public: true,
 			label: t('paper'), description: t('paperDesc'),
 		},
-		lightPreset: {
+		sidebarStyle: {
 			value: 'darkSidebar', type: T.String, section: SECTION, public: true, isEnum: true,
 			label: t('preset'), description: t('presetDesc'),
-			options: { gray: t('presetGray'), darkSidebar: t('presetDarkSide') },
+			options: { darkSidebar: t('presetDarkSide'), gray: t('presetGray') },
 		},
 		noteFont: {
 			value: 'segoe', type: T.String, section: SECTION, public: true, isEnum: true,
@@ -316,7 +316,7 @@ function shade(hex, f) {
 }
 
 const SETTING_KEYS = [
-	'mode', 'paperSheet', 'lightPreset', 'noteFont', 'noteFontSize', 'sidebarFontSize', 'sidebarRowHeight', 'uiFont',
+	'mode', 'paperSheet', 'sidebarStyle', 'noteFont', 'noteFontSize', 'sidebarFontSize', 'sidebarRowHeight', 'uiFont',
 	'treeLines', 'boldTopLevel', 'topLevelSpacing', 'tintImageIcons', 'compactParagraphs',
 	...LIGHT_KEYS, ...DARK_KEYS,
 ];
@@ -335,7 +335,7 @@ async function build() {
 		sel: pick(s.lightSelected, DEFAULTS.lightSelected), hover: pick(s.lightHover, DEFAULTS.lightHover), border: pick(s.lightBorder, DEFAULTS.lightBorder),
 	};
 	// "Dark sidebar" color style (light mode only): dark notebooks panel, light list and editor
-	const darkSide = s.lightPreset === 'darkSidebar';
+	const darkSide = s.sidebarStyle !== 'gray';
 	if (darkSide) Object.assign(L, DARK_SIDEBAR_PRESET);
 	const D = {
 		side: pick(s.darkSidebar, DEFAULTS.darkSidebar), ed: pick(s.darkEditor, DEFAULTS.darkEditor),
