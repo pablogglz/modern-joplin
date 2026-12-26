@@ -92,9 +92,12 @@ module.exports = {
 				}, { passive: true });
 
 				// Go back to the saved line as soon as the editor has loaded the right note
+				let restoreId = 0;
 				codeMirrorWrapper.registerCommand('modernJoplinRestoreScroll', (line, expectedLines) => {
+					const id = ++restoreId;
 					const started = Date.now();
 					const tryRestore = () => {
+						if (id !== restoreId) return;
 						const view = codeMirrorWrapper.editor;
 						if (expectedLines && view.state.doc.lines !== expectedLines) {
 							if (Date.now() - started < 3000) setTimeout(tryRestore, 60);
@@ -104,7 +107,7 @@ module.exports = {
 						const wanted = view.scrollDOM.scrollTop;
 						// In case Joplin scrolls the view back up after loading: reapply only if it's at the very top
 						for (const ms of [200, 600]) {
-							setTimeout(() => { if (view.scrollDOM.scrollTop === 0 && wanted > 0) scrollToLineTop(view, line); }, ms);
+							setTimeout(() => { if (id === restoreId && view.scrollDOM.scrollTop === 0 && wanted > 0) scrollToLineTop(view, line); }, ms);
 						}
 					};
 					tryRestore();

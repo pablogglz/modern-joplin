@@ -303,22 +303,29 @@ const DARK_SIDEBAR_CSS = `
 .rli-sideBar .sidebar .list-item-depth-1 .list-item img { filter: brightness(1.9) !important; }
 `;
 
-// Lighten (+) or darken (-) a #RRGGBB color by a fraction
+// Lighten (+) or darken (-) a #RGB or #RRGGBB color by a fraction
 function shade(hex, f) {
-	const n = parseInt(hex.slice(1, 7), 16);
+	let h = hex.slice(1);
+	if (h.length === 3 || h.length === 4) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+	const n = parseInt(h.slice(0, 6), 16);
 	const ch = (v) => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
 	return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(v => ch(v).toString(16).padStart(2, '0')).join('');
 }
 
+const SETTING_KEYS = [
+	'mode', 'paperSheet', 'lightPreset', 'noteFont', 'noteFontSize', 'sidebarFontSize', 'sidebarRowHeight', 'uiFont',
+	'treeLines', 'boldTopLevel', 'topLevelSpacing', 'tintImageIcons', 'compactParagraphs',
+	...LIGHT_KEYS, ...DARK_KEYS,
+];
+
 async function build() {
 	const fs = joplin.require('fs-extra');
-	const installDir = await joplin.plugins.installationDir();
-	const dataDir = await joplin.plugins.dataDir();
-	const s = {};
-	for (const k of ['mode', 'paperSheet', 'lightPreset', 'noteFont', 'noteFontSize', 'sidebarFontSize', 'sidebarRowHeight', 'uiFont', 'treeLines', 'boldTopLevel', 'topLevelSpacing', 'tintImageIcons', 'compactParagraphs',
-		'lightBg', 'lightSidebar', 'lightList', 'lightSelected', 'lightHover', 'lightBorder', 'darkSidebar', 'darkEditor', 'darkSelected', 'darkHover']) {
-		s[k] = await joplin.settings.value(k);
-	}
+	const [installDir, dataDir, ...vals] = await Promise.all([
+		joplin.plugins.installationDir(),
+		joplin.plugins.dataDir(),
+		...SETTING_KEYS.map(k => joplin.settings.value(k)),
+	]);
+	const s = Object.fromEntries(SETTING_KEYS.map((k, i) => [k, vals[i]]));
 
 	const L = {
 		bg: pick(s.lightBg, DEFAULTS.lightBg), side: pick(s.lightSidebar, DEFAULTS.lightSidebar), list: pick(s.lightList, DEFAULTS.lightList),
@@ -328,16 +335,21 @@ async function build() {
 	const darkSide = s.lightPreset === 'darkSidebar';
 	if (darkSide) Object.assign(L, DARK_SIDEBAR_PRESET);
 	const D = {
-		side: pick(s.darkSidebar, '#1F1F1F'), ed: pick(s.darkEditor, '#191919'),
-		sel: pick(s.darkSelected, '#404040'), hover: pick(s.darkHover, '#303030'),
+		side: pick(s.darkSidebar, DEFAULTS.darkSidebar), ed: pick(s.darkEditor, DEFAULTS.darkEditor),
+		sel: pick(s.darkSelected, DEFAULTS.darkSelected), hover: pick(s.darkHover, DEFAULTS.darkHover),
 	};
-	const noteFont = FONTS[s.noteFont] ? s.noteFont : 'plex';
-	const uiFont = FONTS[s.uiFont] ? s.uiFont : 'inter';
+	const noteFont = FONTS[s.noteFont] ? s.noteFont : 'segoe';
+	const uiFont = FONTS[s.uiFont] ? s.uiFont : 'segoe';
 	const size = Math.min(24, Math.max(12, Number(s.noteFontSize) || 16));
 	const faces = fontFaces(toFileUrl(installDir + '/fonts'), [...new Set([noteFont, uiFont])]);
 
+	const [chromeBase, noteBase] = await Promise.all([
+		fs.readFile(installDir + '/chrome.base.css', 'utf8'),
+		fs.readFile(installDir + '/note.base.css', 'utf8'),
+	]);
+
 	// ---------- UI (chrome) ----------
-	let chrome = (await fs.readFile(installDir + '/chrome.base.css', 'utf8'))
+	let chrome = chromeBase
 		.replace('__UI_FONT__', FONTS[uiFont].stack)
 		.replace('__NOTE_FONT__', FONTS[noteFont].stack);
 	const c = splitDark(chrome);
@@ -373,7 +385,7 @@ async function build() {
 	chrome += `\n/* Color icons: no filter */\n.sidebar .list-item img[src*="${COLOR_ICON}"], .sidebar .list-item-depth-1 .list-item img[src*="${COLOR_ICON}"] { filter: ${colorIconFilter} !important; }\n`;
 
 	// ---------- Note viewer / rich text editor ----------
-	let note = (await fs.readFile(installDir + '/note.base.css', 'utf8'))
+	let note = noteBase
 		.split('__NOTE_FONT__').join(FONTS[noteFont].stack)
 		.replace('__NOTE_BG_LIGHT__', L.bg)
 		.replace('__NOTE_BG_DARK__', D.ed);
@@ -385,8 +397,10 @@ async function build() {
 	await fs.mkdirp(dataDir);
 	const chromePath = dataDir + '/modern-notes-chrome.css';
 	const notePath = dataDir + '/modern-notes-note.css';
-	await fs.writeFile(chromePath, chrome, 'utf8');
-	await fs.writeFile(notePath, note, 'utf8');
+	await Promise.all([
+		fs.writeFile(chromePath, chrome, 'utf8'),
+		fs.writeFile(notePath, note, 'utf8'),
+	]);
 	return { chromePath, notePath };
 }
 
@@ -395,15 +409,17 @@ joplin.plugins.register({
 	onStart: async function () {
 		await detectLang();
 		await registerSettings();
-		const theme = await build();
-		const { chromePath, notePath } = theme;
+		const { chromePath, notePath } = await build();
 		await joplin.window.loadChromeCssFile(chromePath);
 		await joplin.window.loadNoteCssFile(notePath);
 
 		// Changing a setting regenerates the style; it shows after restarting Joplin.
+		let resetting = false;
 		await joplin.settings.onChange(async (event) => {
+			if (resetting) return;
 			try {
 				const keys = (event && event.keys) || [];
+				resetting = true;
 				if (keys.includes('resetLight') && await joplin.settings.value('resetLight')) {
 					await resetColors(LIGHT_KEYS);
 					await joplin.settings.setValue('resetLight', false);
@@ -419,6 +435,7 @@ joplin.plugins.register({
 				}
 				await build();
 			} catch (e) { console.error('Modern Notes:', e); }
+			finally { resetting = false; }
 		});
 
 	},

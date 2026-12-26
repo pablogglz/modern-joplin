@@ -6,7 +6,6 @@
   --c-bg:        #FFFFFF;   /* editor */
   --c-list:      #FAFAFD;   /* note list */
   --c-sidebar:   #FAFAFD;   /* sidebar */
-  --c-band:      #E6E4DD;   /* strip between notebooks */
   --c-border:    #D4D4D4;
   --c-border-2:  #D9D7CF;
   --c-text:      #1F1E1D;
@@ -142,19 +141,10 @@ body, .rli-root { font-family: var(--c-font) !important; background: var(--c-bg)
 }
 .sidebar .list-item-depth-1 .list-item > div:first-child { transform: scale(1.08); opacity: 1 !important; }
 
-/* Space and strip before each top-level notebook */
+/* Space before each top-level notebook */
 .sidebar .list-item-wrapper:not(.all-notes):not(.sidebar-header-container) + .list-item-depth-1 {
   height: calc(var(--mj-side-row, 32px) + 14px) !important;
   padding-top: 14px !important;
-}
-.sidebar .list-item-wrapper:not(.all-notes):not(.sidebar-header-container) + .list-item-depth-1::after {
-  content: "";
-  position: absolute;
-  top: 0; left: -10px; right: -10px;
-  height: 9px;
-  background: transparent;
-  display: none;
-  pointer-events: none;
 }
 .sidebar .list-item-wrapper:not(.all-notes):not(.sidebar-header-container) + .list-item-depth-1::before { top: 15px !important; }
 
@@ -407,14 +397,15 @@ div:has(> #CodeMirrorToolbar) { border-bottom: 1px solid var(--c-border) !import
 }
 
 /* Divider bars between panels */
-.rli-sideBar { border-right: 1px solid var(--c-border) !important; }
-.rli-noteList { border-right: 1px solid var(--c-border) !important; box-sizing: border-box !important; }
+.rli-noteList { box-sizing: border-box !important; }
 /* The Pinned panel (Modern Joplin - Features) sits above the note list in the same column:
-   it gets the same right border, so the separator is one line from top to bottom.
+   it gets the same right border (continuous separator) and a full-width bottom border.
    (A border on the column itself is hidden under the note list, which is as wide as the column.) */
-.resizableLayoutItem[class*="-modernjoplin.pinned"] { border-right: 1px solid var(--c-border) !important; box-sizing: border-box !important; }
-/* Line under the Pinned panel (Modern Joplin - Features): full column width, up to the separator */
-.resizableLayoutItem[class*="-modernjoplin.pinned"] { border-bottom: 1px solid var(--c-border) !important; }
+.resizableLayoutItem[class*="-modernjoplin.pinned"] {
+  border-right: 1px solid var(--c-border) !important;
+  border-bottom: 1px solid var(--c-border) !important;
+  box-sizing: border-box !important;
+}
 /* Joplin adds its own bottom border to plugin panels (.plugin-user-webview.-border-bottom): drop it, or the line is doubled */
 .resizableLayoutItem[class*="-modernjoplin.pinned"] .plugin-user-webview.-border-bottom { border-bottom: none !important; }
 /* Pinned panel: the space around its webview takes the note list color, not the editor's */

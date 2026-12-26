@@ -7,14 +7,13 @@ const SELF_ID = 'local.modernjoplin.features';
 const THEME_ID = 'local.modernnotes.joplin';
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
 
-const UI_FONTS = {
+const FONTS = {
 	inter: { family: 'Inter Var', files: 'inter', weights: '100 900', stack: '"Inter Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	atkinson: { family: 'Atkinson Hyperlegible Next Var', files: 'atkinson-hyperlegible-next', weights: '200 800', stack: '"Atkinson Hyperlegible Next Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	plex: { family: 'IBM Plex Sans Var', files: 'ibm-plex-sans', weights: '100 700', stack: '"IBM Plex Sans Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	segoe: { family: null, files: null, weights: null, stack: '"Segoe UI", "Segoe WPC", system-ui, -apple-system, sans-serif' },
 	system: { family: null, files: null, weights: null, stack: 'system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", sans-serif' },
 };
-const FONTS = UI_FONTS;
 
 function pick(v, def) {
 	return typeof v === 'string' && HEX.test(v.trim()) ? v.trim() : def;
@@ -35,30 +34,38 @@ function toFileUrl(dir) {
 
 // Reads colors, mode and font from the theme plugin (uses defaults if it isn't installed)
 async function readTheme() {
+	const [
+		lightBg, lightSelected, lightHover, lightBorder, lightList,
+		darkSidebar, darkEditor, darkSelected, darkHover,
+		mode, paperSheet, lightPreset, wanted,
+	] = await Promise.all([
+		themeValue('lightBg'), themeValue('lightSelected'), themeValue('lightHover'), themeValue('lightBorder'), themeValue('lightList'),
+		themeValue('darkSidebar'), themeValue('darkEditor'), themeValue('darkSelected'), themeValue('darkHover'),
+		themeValue('mode', 'auto'), themeValue('paperSheet', false), themeValue('lightPreset', 'gray'), themeValue('uiFont', null),
+	]);
 	const theme = {
 		L: {
-			bg: pick(await themeValue('lightBg'), '#FFFFFF'), sel: pick(await themeValue('lightSelected'), '#E1E1E1'),
-			hover: pick(await themeValue('lightHover'), '#EDEDED'), border: pick(await themeValue('lightBorder'), '#D4D4D4'),
-			list: pick(await themeValue('lightList'), '#FAFAFD'),
+			bg: pick(lightBg, '#FFFFFF'), sel: pick(lightSelected, '#E1E1E1'),
+			hover: pick(lightHover, '#EDEDED'), border: pick(lightBorder, '#D4D4D4'),
+			list: pick(lightList, '#FAFAFD'),
 		},
 		D: {
-			side: pick(await themeValue('darkSidebar'), '#1F1F1F'), ed: pick(await themeValue('darkEditor'), '#191919'),
-			sel: pick(await themeValue('darkSelected'), '#404040'), hover: pick(await themeValue('darkHover'), '#303030'),
+			side: pick(darkSidebar, '#1F1F1F'), ed: pick(darkEditor, '#191919'),
+			sel: pick(darkSelected, '#404040'), hover: pick(darkHover, '#303030'),
 		},
-		mode: await themeValue('mode', 'auto'),
+		mode: ['auto', 'light', 'dark'].includes(mode) ? mode : 'auto',
 		uiFont: 'system',
 		faces: '',
 	};
 	// Theme's "Note as a sheet of paper": the editor area (tab bar, outline) is gray
-	if ((await themeValue('paperSheet', false)) === true) {
+	if (paperSheet === true) {
 		theme.L.desk = '#EBEBEB'; theme.L.tabSel = '#FFFFFF'; theme.D.desk = '#131313';
 	}
 	// Theme's "Dark sidebar" color style: light list and white editor
-	if ((await themeValue('lightPreset', 'gray')) === 'darkSidebar') Object.assign(theme.L, { list: '#F6F6F7', bg: '#FFFFFF', border: '#E3E3E6' });
-	const wanted = await themeValue('uiFont', null);
-	if (wanted && UI_FONTS[wanted]) {
+	if (lightPreset === 'darkSidebar') Object.assign(theme.L, { list: '#F6F6F7', bg: '#FFFFFF', border: '#E3E3E6' });
+	if (wanted && FONTS[wanted]) {
 		theme.uiFont = wanted;
-		const f = UI_FONTS[wanted];
+		const f = FONTS[wanted];
 		if (f.files) {
 			// The fonts live inside the theme plugin (sibling folder in the plugin cache)
 			try {
@@ -73,8 +80,14 @@ async function readTheme() {
 			} catch (e) { /* no fonts: fall back to the system font */ }
 		}
 	}
-	if (!['auto', 'light', 'dark'].includes(theme.mode)) theme.mode = 'auto';
 	return theme;
+}
+
+function panelStyle(theme, light, dark, extra = '') {
+	const common = `--mn-font:${FONTS[theme.uiFont].stack};${extra}`;
+	let css = theme.faces + `:root{${common}${theme.mode === 'dark' ? dark : light}}`;
+	if (theme.mode === 'auto') css += `@media (prefers-color-scheme: dark){:root{${dark}}}`;
+	return `<style>${css}</style>`;
 }
 
 // =====================================================================
@@ -296,7 +309,6 @@ async function detectLang() {
 const TABS_SECTION = 'modernJoplinTabs';
 const ICONS = {
 	pin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
-	pinOff: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M15 9.34V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H7.89"/><path d="m2 2 20 20"/><path d="M9 9v1.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h11"/></svg>',
 	pinOn: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>',
 	list: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h.01"/><path d="M3 18h.01"/><path d="M3 6h.01"/><path d="M8 12h13"/><path d="M8 18h13"/><path d="M8 6h13"/></svg>',
 	close: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
@@ -401,10 +413,7 @@ async function loadTabs() {
 function tabsStyle(theme) {
 	const light = `--mn-bar:${theme.L.desk || theme.L.bg};--mn-sel:${theme.L.tabSel || theme.L.sel};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.08);--mn-border:${theme.L.border};--mn-text:#1F1E1D;--mn-text2:#5E5D59;--mn-text3:#85837D;`;
 	const dark = `--mn-bar:${theme.D.desk || theme.D.ed};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#383838;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;`;
-	const common = `--mn-font:${FONTS[theme.uiFont].stack};--mn-maxw:${Tabs.maxWidth}px;`;
-	let css = theme.faces + `:root{${common}${theme.mode === 'dark' ? dark : light}}`;
-	if (theme.mode === 'auto') css += `@media (prefers-color-scheme: dark){:root{${dark}}}`;
-	return `<style>${css}</style>`;
+	return panelStyle(theme, light, dark, `--mn-maxw:${Tabs.maxWidth}px;`);
 }
 
 // "15/07/2026, 17:48"; with allowToday, if it's today: "today, 10:10"
@@ -469,7 +478,7 @@ async function onSelectionChange() {
 	if (!sel) { Tabs.activeId = null; setDates(null); return renderTabs(); }
 	Tabs.activeId = sel.id;
 	pushHistory(sel.id);
-	const note = (await getNote(sel.id)) || sel;
+	const note = sel.user_created_time !== undefined ? sel : ((await getNote(sel.id)) || sel);
 	setDates(note);
 	const existing = Tabs.list.find(t => t.id === sel.id);
 	if (existing) {
@@ -605,11 +614,18 @@ async function switchTab(step) {
 
 async function startTabs(theme) {
 	if (!(await joplin.settings.value('tabsEnabled'))) return;
-	Tabs.maxWidth = Math.min(400, Math.max(100, Number(await joplin.settings.value('tabsMaxWidth')) || 240));
-	Tabs.keepOnEdit = !!(await joplin.settings.value('tabsAutoPin'));
-	Tabs.addMode = (await joplin.settings.value('tabsAddBehavior')) || 'temporary';
-	Tabs.closeBehavior = (await joplin.settings.value('tabsCloseBehavior')) || 'last';
-	Tabs.showDates = (await joplin.settings.value('tabsShowDates')) !== false;
+	const [maxW, autoPin, addBeh, closeBeh, showDates] = await Promise.all([
+		joplin.settings.value('tabsMaxWidth'),
+		joplin.settings.value('tabsAutoPin'),
+		joplin.settings.value('tabsAddBehavior'),
+		joplin.settings.value('tabsCloseBehavior'),
+		joplin.settings.value('tabsShowDates'),
+	]);
+	Tabs.maxWidth = Math.min(400, Math.max(100, Number(maxW) || 240));
+	Tabs.keepOnEdit = !!autoPin;
+	Tabs.addMode = addBeh || 'temporary';
+	Tabs.closeBehavior = closeBeh || 'last';
+	Tabs.showDates = showDates !== false;
 	Tabs.style = tabsStyle(theme);
 
 	await loadTabs();
@@ -628,7 +644,7 @@ async function startTabs(theme) {
 			else if (msg.type === 'keep') await keepTab(msg.id);
 			else if (msg.type === 'close') await closeTab(msg.id);
 			else if (msg.type === 'move') await moveTab(msg.id, msg.targetId, msg.after);
-		} catch (e) { console.error('Modern Joplin Features (pestañas):', e); }
+		} catch (e) { console.error('Modern Joplin Features (tabs):', e); }
 	});
 
 	await joplin.workspace.onNoteSelectionChange(() => onSelectionChange());
@@ -731,6 +747,7 @@ const Pinned = {
 	style: '',
 	visible: null,
 	useTags: true,
+	pills: true,
 };
 
 async function registerPinnedSettings() {
@@ -836,14 +853,13 @@ async function pinIndexUpdate() {
 
 // Fetch a few notes by id (missing or trashed ones are left out)
 async function getNotes(ids, fields) {
-	const out = [];
-	for (const id of ids) {
+	const results = await Promise.all([...ids].map(async (id) => {
 		try {
 			const n = await joplin.data.get(['notes', id], { fields: [...fields, 'deleted_time'] });
-			if (n && !n.deleted_time) out.push(n);
-		} catch (e) { /* note deleted */ }
-	}
-	return out;
+			return n && !n.deleted_time ? n : null;
+		} catch (e) { return null; /* note deleted */ }
+	}));
+	return results.filter(Boolean);
 }
 
 // Global pins can be in any notebook: they come from the pin index
@@ -890,12 +906,11 @@ async function renderPinned(activeId) {
 		html += `<div class="mp-section" data-section="folder"><div class="mp-head">${ICONS.pin}<span>${tr('pinnedFolder')}</span></div>` +
 			folderItems.map(n => pinnedRow(n, activeId, 'folder', false)).join('') + '</div>';
 	}
-	const pills = await joplin.settings.value('pinnedPills');
-	await joplin.views.panels.setHtml(Pinned.panel, `${Pinned.style}<div class="mp-wrap${pills ? ' mp-pills' : ''}"><div class="mp-list">${html}</div></div>`);
+	await joplin.views.panels.setHtml(Pinned.panel, `${Pinned.style}<div class="mp-wrap${Pinned.pills ? ' mp-pills' : ''}"><div class="mp-list">${html}</div></div>`);
 }
 
 async function refreshPinned(opts) {
-	try { await doRefreshPinned(opts); } catch (e) { console.error('Modern Joplin Features (fijadas):', e); }
+	try { await doRefreshPinned(opts); } catch (e) { console.error('Modern Joplin Features (pinned):', e); }
 }
 
 async function doRefreshPinned({ folder = false, global = false } = {}) {
@@ -908,7 +923,7 @@ async function doRefreshPinned({ folder = false, global = false } = {}) {
 		Pinned.folderItems = folderId ? await collectFolderPinned(folderId) : [];
 	}
 	if (global) {
-		try { Pinned.globalItems = await collectGlobalPinned(); } catch (e) { console.error('Modern Joplin Features (fijadas globales):', e); }
+		try { Pinned.globalItems = await collectGlobalPinned(); } catch (e) { console.error('Modern Joplin Features (global pinned):', e); }
 	}
 	await renderPinned(note ? note.id : null);
 }
@@ -967,7 +982,7 @@ async function setTag(key, id, on) {
 		} else {
 			await joplin.data.delete(['tags', tag.id, 'notes', id]);
 		}
-	} catch (e) { console.error('Modern Joplin Features (etiquetas):', e); }
+	} catch (e) { console.error('Modern Joplin Features (tags):', e); }
 }
 
 // Reconcile tags and pinned notes (on startup and after sync).
@@ -1073,14 +1088,17 @@ async function movePinned(section, id, targetId, after) {
 
 async function startPinned(theme) {
 	if (!(await joplin.settings.value('pinnedEnabled'))) return;
-	Pinned.useTags = !!(await joplin.settings.value('pinnedTags'));
+	const [useTags, pills] = await Promise.all([
+		joplin.settings.value('pinnedTags'),
+		joplin.settings.value('pinnedPills'),
+	]);
+	Pinned.useTags = !!useTags;
+	Pinned.pills = !!pills;
 	// If tags are turned off, turning them back on starts from the desktop's pinned notes
 	if (!Pinned.useTags) await joplin.settings.setValue('pinnedTagsReady', false);
 	const light = `--mn-bar:${theme.L.list};--mn-sel:${theme.L.sel};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.08);--mn-border:${theme.L.border};--mn-text:#1F1E1D;--mn-text2:#5E5D59;--mn-text3:#85837D;--mn-drop:#8A8985;`;
 	const dark = `--mn-bar:${theme.D.side};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#383838;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;--mn-drop:#9A9A9A;`;
-	let css = theme.faces + `:root{--mn-font:${FONTS[theme.uiFont].stack};${theme.mode === 'dark' ? dark : light}}`;
-	if (theme.mode === 'auto') css += `@media (prefers-color-scheme: dark){:root{${dark}}}`;
-	Pinned.style = `<style>${css}</style>`;
+	Pinned.style = panelStyle(theme, light, dark);
 
 	Pinned.panel = await joplin.views.panels.create('modernjoplin.pinned');
 	await joplin.views.panels.addScript(Pinned.panel, './webview/pinned.css');
@@ -1092,7 +1110,7 @@ async function startPinned(theme) {
 			if (msg.type === 'open') await joplin.commands.execute('openNote', msg.id);
 			else if (msg.type === 'unpin') await setNotePinned([msg.id], key, false);
 			else if (msg.type === 'move') await movePinned(msg.section, msg.id, msg.targetId, msg.after);
-		} catch (e) { console.error('Modern Joplin Features (fijadas):', e); }
+		} catch (e) { console.error('Modern Joplin Features (pinned):', e); }
 	});
 
 	await joplin.commands.register({
@@ -1114,7 +1132,11 @@ async function startPinned(theme) {
 
 	await joplin.workspace.onNoteSelectionChange(() => refreshPinned());
 	await joplin.settings.onChange(async (ev) => {
-		if (ev.keys.includes('pinnedPills')) { const n = await joplin.workspace.selectedNote(); await renderPinned(n ? n.id : null); }
+		if (ev.keys.includes('pinnedPills')) {
+			Pinned.pills = !!(await joplin.settings.value('pinnedPills'));
+			const n = await joplin.workspace.selectedNote();
+			await renderPinned(n ? n.id : null);
+		}
 	});
 	await joplin.workspace.onNoteChange(async (event) => {
 		const inGlobal = Pinned.globalItems.some(n => n.id === event.id);
@@ -1122,12 +1144,12 @@ async function startPinned(theme) {
 		if (inGlobal || inFolder || event.event === 3) await refreshPinned({ folder: true, global: inGlobal || event.event === 3 });
 	});
 	const syncTags = async () => {
-		try { await reconcileTags(); } catch (e) { console.error('Modern Joplin Features (etiquetas):', e); }
+		try { return await reconcileTags(); } catch (e) { console.error('Modern Joplin Features (tags):', e); return false; }
 	};
 	await joplin.workspace.onSyncComplete(async () => { await syncTags(); await refreshPinned({ folder: true, global: true }); });
 
+	if (Pinned.useTags) await syncTags();
 	await refreshPinned({ folder: true, global: true });
-	if (Pinned.useTags) { await syncTags(); await refreshPinned({ folder: true, global: true }); }
 }
 
 // =====================================================================
@@ -1359,18 +1381,20 @@ async function renderOutline() {
 
 function scheduleOutline() {
 	clearTimeout(Outline.timer);
-	Outline.timer = setTimeout(() => { renderOutline().catch(e => console.error('Modern Joplin Features (índice):', e)); }, 300);
+	Outline.timer = setTimeout(() => { renderOutline().catch(e => console.error('Modern Joplin Features (outline):', e)); }, 300);
 }
 
 async function startOutline(theme) {
 	if (!(await joplin.settings.value('outlineEnabled'))) return;
-	Outline.visible = (await joplin.settings.value('outlineVisible')) !== false;
-	Outline.autoHide = !!(await joplin.settings.value('outlineAutoHide'));
+	const [visible, autoHide] = await Promise.all([
+		joplin.settings.value('outlineVisible'),
+		joplin.settings.value('outlineAutoHide'),
+	]);
+	Outline.visible = visible !== false;
+	Outline.autoHide = !!autoHide;
 	const light = `--mn-bar:${theme.L.desk || theme.L.bg};--mn-hover:${theme.L.hover};--mn-border:${theme.L.border};--mn-text:#1F1E1D;--mn-text2:#5E5D59;--mn-text3:#85837D;`;
 	const dark = `--mn-bar:${theme.D.desk || theme.D.ed};--mn-hover:${theme.D.hover};--mn-border:#383838;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;`;
-	let css = theme.faces + `:root{--mn-font:${FONTS[theme.uiFont].stack};${theme.mode === 'dark' ? dark : light}}`;
-	if (theme.mode === 'auto') css += `@media (prefers-color-scheme: dark){:root{${dark}}}`;
-	Outline.style = `<style>${css}</style>`;
+	Outline.style = panelStyle(theme, light, dark);
 
 	Outline.panel = await joplin.views.panels.create('modernjoplin.outline');
 	await joplin.views.panels.addScript(Outline.panel, './webview/outline.css');
@@ -1575,9 +1599,8 @@ async function tbPullSynced() {
 async function tbSave(cfg, time) {
 	await joplin.settings.setValue('toolbarConfig', JSON.stringify(cfg));
 	await joplin.settings.setValue('toolbarConfigTime', time || Date.now());
-	for (const f of await tbTopFolders()) {
-		try { await joplin.data.userDataSet(FOLDER_TYPE, f.id, TB_TAG_KEY, cfg); } catch (e) { /* notebook not available */ }
-	}
+	const folders = await tbTopFolders();
+	await Promise.all(folders.map(f => joplin.data.userDataSet(FOLDER_TYPE, f.id, TB_TAG_KEY, cfg).catch(() => { /* notebook not available */ })));
 }
 
 function tbDialogHtml(cfg) {
@@ -1590,15 +1613,23 @@ function tbDialogHtml(cfg) {
 
 async function startEditorLayout() {
 	const fs = joplin.require('fs-extra');
-	const installDir = await joplin.plugins.installationDir();
+	const [installDir, responsive, toggleUnder, tabsOn, tabsDates, hideDate, tbCustom] = await Promise.all([
+		joplin.plugins.installationDir(),
+		joplin.settings.value('responsiveHeader'),
+		joplin.settings.value('toggleUnderNav'),
+		joplin.settings.value('tabsEnabled'),
+		joplin.settings.value('tabsShowDates'),
+		joplin.settings.value('hideJoplinDate'),
+		joplin.settings.value('toolbarCustom'),
+	]);
 	const part = (name) => fs.readFile(installDir + '/' + name, 'utf8');
-	let css = '';
-	if (await joplin.settings.value('responsiveHeader')) css += await part('editor-layout.css');
-	if (await joplin.settings.value('toggleUnderNav')) css += await part('editor-layout-toggle.css');
+	const parts = [];
+	if (responsive) parts.push(part('editor-layout.css'));
+	if (toggleUnder) parts.push(part('editor-layout-toggle.css'));
 	// Only hide Joplin's date if ours are being shown
-	const ourDates = (await joplin.settings.value('tabsEnabled')) && (await joplin.settings.value('tabsShowDates'));
-	if (ourDates && (await joplin.settings.value('hideJoplinDate'))) css += await part('editor-hide-date.css');
-	if (await joplin.settings.value('toolbarCustom')) css += tbCss(await tbLoad());
+	if (tabsOn && tabsDates && hideDate) parts.push(part('editor-hide-date.css'));
+	if (tbCustom) parts.push(tbLoad().then(tbCss));
+	const css = (await Promise.all(parts)).join('');
 	if (!css) return;
 	const dataDir = await joplin.plugins.dataDir();
 	await fs.mkdirp(dataDir);
@@ -1648,7 +1679,7 @@ async function startToolbar() {
 	});
 	await joplin.views.menuItems.create('modernJoplinCustomizeToolbarMenu', 'modernJoplin.customizeToolbar', 'view');
 	await joplin.workspace.onSyncComplete(async () => {
-		try { if (await tbPullSynced()) await startEditorLayout(); } catch (e) { console.error('Modern Joplin Features (barra):', e); }
+		try { if (await tbPullSynced()) await startEditorLayout(); } catch (e) { console.error('Modern Joplin Features (toolbar):', e); }
 	});
 }
 
@@ -1668,7 +1699,7 @@ async function scrollPersistSoon() {
 			const entries = Object.entries(Scroll.map).sort((a, b) => b[1].t - a[1].t).slice(0, 3000);
 			Scroll.map = Object.fromEntries(entries);
 			await joplin.require('fs-extra').writeFile(Scroll.file, JSON.stringify(Scroll.map), 'utf8');
-		} catch (e) { console.error('Modern Joplin Features (posición):', e); }
+		} catch (e) { console.error('Modern Joplin Features (scroll):', e); }
 	}, 2000);
 }
 
@@ -1731,7 +1762,7 @@ async function startScroll() {
 		Scroll.map[Scroll.current] = { line: msg.line, t: Date.now(), dirty: true };
 		scrollPersistSoon();
 	});
-	await joplin.workspace.onNoteSelectionChange(() => scrollOnSelection().catch(e => console.error('Modern Joplin Features (posición):', e)));
+	await joplin.workspace.onNoteSelectionChange(() => scrollOnSelection().catch(e => console.error('Modern Joplin Features (scroll):', e)));
 	await joplin.workspace.onNoteChange(async (event) => {
 		if (event.id !== Scroll.current || event.event !== 2) return;
 		try { const n = await joplin.data.get(['notes', event.id], { fields: ['id', 'body'] }); Scroll.expectLines = countLines(n.body); } catch (e) { /* nothing */ }
@@ -1747,9 +1778,10 @@ const LIST_HEIGHT = 86;
 
 // Plain-text excerpt from Markdown (no headings marks, links, images, code, HTML…)
 function excerpt(body, max = 220) {
-	let t = String(body || '');
+	// Cap input before running regexes so large notes don't stall list rendering
+	let t = String(body || '').slice(0, 2000);
 	t = t.replace(/^---\n[\s\S]*?\n---\n/, '');              // front matter
-	t = t.replace(/```[\s\S]*?```/g, ' ');                    // code blocks
+	t = t.replace(/```[\s\S]*?(?:```|$)/g, ' ');             // code blocks (including truncated)
 	t = t.replace(/<[^>]+>/g, ' ');                           // HTML
 	t = t.replace(/!\[[^\]]*\]\([^)]*\)/g, ' ');              // images
 	t = t.replace(/\[([^\]]*)\]\([^)]*\)/g, '$1');            // links -> text
@@ -1763,10 +1795,10 @@ function excerpt(body, max = 220) {
 function listDate(ms) {
 	if (!ms) return '';
 	const d = new Date(ms), now = new Date();
-	const days = Math.floor((new Date(now.toDateString()) - new Date(d.toDateString())) / 86400000);
+	const days = Math.round((Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
 	if (days === 0) return d.toLocaleTimeString(LOCALE(), { hour: '2-digit', minute: '2-digit' });
 	if (days === 1) return LANG === 'es' ? 'Ayer' : 'Yesterday';
-	if (days < 7) return d.toLocaleDateString(LOCALE(), { weekday: 'long' }).replace(/^./, c => c.toUpperCase());
+	if (days > 1 && days < 7) return d.toLocaleDateString(LOCALE(), { weekday: 'long' }).replace(/^./, c => c.toUpperCase());
 	return d.toLocaleDateString(LOCALE(), d.getFullYear() === now.getFullYear() ? { day: 'numeric', month: 'short' } : { day: 'numeric', month: 'short', year: 'numeric' });
 }
 
@@ -1858,15 +1890,15 @@ joplin.plugins.register({
 		await registerOutlineSettings();
 		await registerEditorSettings();
 		const theme = await readTheme();
-		try { await startTabs(theme); } catch (e) { console.error('Modern Joplin Features (pestañas):', e); }
-		try { await startPinned(theme); } catch (e) { console.error('Modern Joplin Features (fijadas):', e); }
+		try { await startTabs(theme); } catch (e) { console.error('Modern Joplin Features (tabs):', e); }
+		try { await startPinned(theme); } catch (e) { console.error('Modern Joplin Features (pinned):', e); }
 		try { await tbPullSynced(); } catch (e) { /* not synced yet */ }
 		try { await startEditorLayout(); } catch (e) { console.error('Modern Joplin Features (editor):', e); }
-		try { await startToolbar(); } catch (e) { console.error('Modern Joplin Features (barra):', e); }
-		try { await startOutline(theme); } catch (e) { console.error('Modern Joplin Features (índice):', e); }
-		try { await startDaily(); } catch (e) { console.error('Modern Joplin Features (nota diaria):', e); }
+		try { await startToolbar(); } catch (e) { console.error('Modern Joplin Features (toolbar):', e); }
+		try { await startOutline(theme); } catch (e) { console.error('Modern Joplin Features (outline):', e); }
+		try { await startDaily(); } catch (e) { console.error('Modern Joplin Features (daily note):', e); }
 		try { await startStyles(theme); } catch (e) { console.error('Modern Joplin Features (Aa):', e); }
-		try { await startScroll(); } catch (e) { console.error('Modern Joplin Features (posición):', e); }
-		try { await startNoteList(); } catch (e) { console.error('Modern Joplin Features (lista):', e); }
+		try { await startScroll(); } catch (e) { console.error('Modern Joplin Features (scroll):', e); }
+		try { await startNoteList(); } catch (e) { console.error('Modern Joplin Features (note list):', e); }
 	},
 });
