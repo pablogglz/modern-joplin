@@ -71,7 +71,12 @@ html, body {
 	transition: background-color .12s ease;
 }
 .mn-tab:hover { background: var(--mn-hover); }
-.mn-tab.active { background: var(--mn-sel); color: var(--mn-text); }
+.mn-tab.active {
+	background: var(--mn-sel);
+	color: var(--mn-text);
+	font-weight: 500;
+	box-shadow: inset 0 -2px 0 var(--mn-accent, #C98500);
+}
 .mn-tab.temp .mn-title { font-style: italic; }
 
 .mn-title {

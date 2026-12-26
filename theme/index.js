@@ -11,7 +11,7 @@ const FONTS = {
 	plex: { family: 'IBM Plex Sans Var', files: 'ibm-plex-sans', weights: '100 700', stack: '"IBM Plex Sans Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	atkinson: { family: 'Atkinson Hyperlegible Next Var', files: 'atkinson-hyperlegible-next', weights: '200 800', stack: '"Atkinson Hyperlegible Next Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	serif: { family: 'Source Serif Var', files: 'source-serif-4', weights: '100 900', stack: '"Source Serif Var", Georgia, serif' },
-	segoe: { family: null, files: null, weights: null, stack: '"Segoe UI", "Segoe WPC", system-ui, -apple-system, sans-serif' },
+	segoe: { family: null, files: null, weights: null, stack: '"Segoe UI Variable Text", "Segoe UI", "Segoe WPC", system-ui, -apple-system, sans-serif' },
 	system: { family: null, files: null, weights: null, stack: 'system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", sans-serif' },
 };
 
@@ -21,8 +21,8 @@ const LATIN_EXT = 'U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U
 const HEX = /^#[0-9a-fA-F]{3,8}$/;
 
 const DEFAULTS = {
-	lightBg: '#FFFFFF', lightSidebar: '#FAFAFD', lightList: '#FAFAFD', lightSelected: '#E1E1E1', lightHover: '#EDEDED', lightBorder: '#D4D4D4',
-	darkSidebar: '#1F1F1F', darkEditor: '#191919', darkSelected: '#404040', darkHover: '#303030',
+	lightBg: '#FFFFFF', lightSidebar: '#F4F4F6', lightList: '#FFFFFF', lightSelected: '#FDF3D7', lightHover: '#F2F2F7', lightBorder: '#E5E5EA',
+	darkSidebar: '#232325', darkEditor: '#18181A', darkSelected: '#38301B', darkHover: '#2C2C2E',
 };
 const LIGHT_KEYS = ['lightBg', 'lightSidebar', 'lightList', 'lightSelected', 'lightHover', 'lightBorder'];
 const DARK_KEYS = ['darkSidebar', 'darkEditor', 'darkSelected', 'darkHover'];
@@ -357,8 +357,8 @@ async function build() {
 	let lightExtra = `
 /* User settings: light colors */
 :root { --c-bg: ${L.bg}; --c-list: ${L.list}; --c-sidebar: ${L.side}; --c-sel: ${L.sel}; --c-hover: ${L.hover}; --c-border: ${L.border}; }
-/* Sidebar: selection and hover a step darker than its own background, so they still show on gray */
-.sidebar { --c-sel: ${shade(L.side, -0.075)}; --c-hover: ${shade(L.side, -0.04)}; }
+/* Sidebar hover a step darker than its own background so it stays visible on gray */
+.sidebar { --c-hover: ${shade(L.side, -0.04)}; }
 .cm-editor .cm-content { font-size: ${size}px !important; }
 `;
 	if (darkSide) lightExtra += DARK_SIDEBAR_CSS;
@@ -371,7 +371,7 @@ async function build() {
 
 	let darkExtra = `
 /* User settings: dark colors */
-:root { --c-bg: ${D.ed}; --c-list: ${D.side}; --c-sidebar: ${D.side}; --c-sel: ${D.sel}; --c-hover: ${D.hover}; }
+:root { --c-bg: ${D.ed}; --c-list: ${shade(D.side, -0.15)}; --c-sidebar: ${D.side}; --c-sel: ${D.sel}; --c-hover: ${D.hover}; }
 `;
 	if (s.paperSheet) darkExtra += `:root { --c-desk: #131313; --c-sheet: #1E1E1E; --c-sheet-shadow: 0 0 0 1px #2A2A2A, 0 10px 30px rgba(0,0,0,.35); }\n`;
 	if (!s.tintImageIcons) darkExtra += `.sidebar .list-item img, .sidebar .list-item-depth-1 .list-item img { filter: none !important; }\n`;

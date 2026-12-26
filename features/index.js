@@ -11,7 +11,7 @@ const FONTS = {
 	inter: { family: 'Inter Var', files: 'inter', weights: '100 900', stack: '"Inter Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	atkinson: { family: 'Atkinson Hyperlegible Next Var', files: 'atkinson-hyperlegible-next', weights: '200 800', stack: '"Atkinson Hyperlegible Next Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
 	plex: { family: 'IBM Plex Sans Var', files: 'ibm-plex-sans', weights: '100 700', stack: '"IBM Plex Sans Var", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif' },
-	segoe: { family: null, files: null, weights: null, stack: '"Segoe UI", "Segoe WPC", system-ui, -apple-system, sans-serif' },
+	segoe: { family: null, files: null, weights: null, stack: '"Segoe UI Variable Text", "Segoe UI", "Segoe WPC", system-ui, -apple-system, sans-serif' },
 	system: { family: null, files: null, weights: null, stack: 'system-ui, "Segoe UI Variable Text", "Segoe UI", -apple-system, "SF Pro Text", sans-serif' },
 };
 
@@ -45,13 +45,13 @@ async function readTheme() {
 	]);
 	const theme = {
 		L: {
-			bg: pick(lightBg, '#FFFFFF'), sel: pick(lightSelected, '#E1E1E1'),
-			hover: pick(lightHover, '#EDEDED'), border: pick(lightBorder, '#D4D4D4'),
-			list: pick(lightList, '#FAFAFD'),
+			bg: pick(lightBg, '#FFFFFF'), sel: pick(lightSelected, '#FDF3D7'),
+			hover: pick(lightHover, '#F2F2F7'), border: pick(lightBorder, '#E5E5EA'),
+			list: pick(lightList, '#FFFFFF'),
 		},
 		D: {
-			side: pick(darkSidebar, '#1F1F1F'), ed: pick(darkEditor, '#191919'),
-			sel: pick(darkSelected, '#404040'), hover: pick(darkHover, '#303030'),
+			side: pick(darkSidebar, '#232325'), ed: pick(darkEditor, '#18181A'),
+			sel: pick(darkSelected, '#38301B'), hover: pick(darkHover, '#2C2C2E'),
 		},
 		mode: ['auto', 'light', 'dark'].includes(mode) ? mode : 'auto',
 		uiFont: 'system',
@@ -411,8 +411,8 @@ async function loadTabs() {
 }
 
 function tabsStyle(theme) {
-	const light = `--mn-bar:${theme.L.desk || theme.L.bg};--mn-sel:${theme.L.tabSel || theme.L.sel};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.08);--mn-border:${theme.L.border};--mn-text:#1F1E1D;--mn-text2:#5E5D59;--mn-text3:#85837D;`;
-	const dark = `--mn-bar:${theme.D.desk || theme.D.ed};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#383838;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;`;
+	const light = `--mn-bar:${theme.L.desk || '#F4F4F6'};--mn-sel:${theme.L.tabSel || theme.L.bg};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.07);--mn-border:${theme.L.border};--mn-accent:#C98500;--mn-text:#1D1D1F;--mn-text2:#636366;--mn-text3:#8E8E93;`;
+	const dark = `--mn-bar:${theme.D.desk || '#1D1D1F'};--mn-sel:${theme.D.ed};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#323236;--mn-accent:#F5B82E;--mn-text:#F2F2F7;--mn-text2:#98989F;--mn-text3:#6E6E73;`;
 	return panelStyle(theme, light, dark, `--mn-maxw:${Tabs.maxWidth}px;`);
 }
 
@@ -1096,8 +1096,8 @@ async function startPinned(theme) {
 	Pinned.pills = !!pills;
 	// If tags are turned off, turning them back on starts from the desktop's pinned notes
 	if (!Pinned.useTags) await joplin.settings.setValue('pinnedTagsReady', false);
-	const light = `--mn-bar:${theme.L.list};--mn-sel:${theme.L.sel};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.08);--mn-border:${theme.L.border};--mn-text:#1F1E1D;--mn-text2:#5E5D59;--mn-text3:#85837D;--mn-drop:#8A8985;`;
-	const dark = `--mn-bar:${theme.D.side};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#383838;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;--mn-drop:#9A9A9A;`;
+	const light = `--mn-bar:${theme.L.list};--mn-sel:${theme.L.sel};--mn-hover:${theme.L.hover};--mn-hover2:rgba(0,0,0,.07);--mn-border:${theme.L.border};--mn-text:#1D1D1F;--mn-text2:#636366;--mn-text3:#8E8E93;--mn-drop:#C98500;`;
+	const dark = `--mn-bar:${theme.D.ed};--mn-sel:${theme.D.sel};--mn-hover:${theme.D.hover};--mn-hover2:rgba(255,255,255,.1);--mn-border:#323236;--mn-text:#F2F2F7;--mn-text2:#98989F;--mn-text3:#6E6E73;--mn-drop:#F5B82E;`;
 	Pinned.style = panelStyle(theme, light, dark);
 
 	Pinned.panel = await joplin.views.panels.create('modernjoplin.pinned');
@@ -1392,8 +1392,8 @@ async function startOutline(theme) {
 	]);
 	Outline.visible = visible !== false;
 	Outline.autoHide = !!autoHide;
-	const light = `--mn-bar:${theme.L.desk || theme.L.bg};--mn-hover:${theme.L.hover};--mn-border:${theme.L.border};--mn-text:#1F1E1D;--mn-text2:#5E5D59;--mn-text3:#85837D;`;
-	const dark = `--mn-bar:${theme.D.desk || theme.D.ed};--mn-hover:${theme.D.hover};--mn-border:#383838;--mn-text:#ECECEC;--mn-text2:#B8B8B8;--mn-text3:#8E8E8E;`;
+	const light = `--mn-bar:${theme.L.desk || theme.L.bg};--mn-hover:${theme.L.hover};--mn-border:${theme.L.border};--mn-text:#1D1D1F;--mn-text2:#636366;--mn-text3:#8E8E93;`;
+	const dark = `--mn-bar:${theme.D.desk || theme.D.ed};--mn-hover:${theme.D.hover};--mn-border:#323236;--mn-text:#F2F2F7;--mn-text2:#98989F;--mn-text3:#6E6E73;`;
 	Outline.style = panelStyle(theme, light, dark);
 
 	Outline.panel = await joplin.views.panels.create('modernjoplin.outline');
@@ -1814,12 +1814,12 @@ const LIST_CSS = `
 	border-bottom: 1px solid rgba(128,128,128,0.16);
 	border-radius: 8px; overflow: hidden;
 }
-> .mj-row.-selected > .mj-card { background: rgba(128,128,128,0.17); border-bottom-color: transparent; }
+> .mj-row.-selected > .mj-card { background: var(--joplin-background-color-active3, rgba(201,133,0,0.14)); border-bottom-color: transparent; }
 > .mj-row.-selected > .mj-card::before {
 	content: ""; position: absolute; left: 4px; top: 12px; bottom: 12px; width: 3px; border-radius: 3px;
-	background: var(--joplin-color);
+	background: var(--joplin-url-color, #C98500);
 }
-> .mj-row:not(.-selected):hover > .mj-card { background: rgba(128,128,128,0.08); }
+> .mj-row:not(.-selected):hover > .mj-card { background: var(--joplin-background-color-hover3, rgba(128,128,128,0.08)); }
 .mj-title {
 	display: flex; align-items: center; gap: 7px; min-width: 0;
 	font-size: 14.5px; font-weight: 650; line-height: 1.35; color: var(--joplin-color);
@@ -1837,7 +1837,7 @@ const LIST_CSS = `
 .mj-tags { display: flex; gap: 4px; overflow: hidden; white-space: nowrap; }
 .mj-tag {
 	font-size: 11px; line-height: 1.5; padding: 0 7px; border-radius: 999px;
-	background: rgba(128,128,128,0.14); color: var(--joplin-color-faded);
+	background: rgba(201,133,0,0.12); color: var(--joplin-url-color, #C98500);
 }
 `;
 
