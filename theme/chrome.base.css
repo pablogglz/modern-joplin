@@ -421,6 +421,14 @@ div:has(> #CodeMirrorToolbar) { border-bottom: 1px solid var(--c-border) !import
 .resizableLayoutItem[class*="-modernjoplin.pinned"] iframe { background: var(--c-list) !important; }
 .resizableLayoutItem[class*="-modernjoplin.pinned"] iframe { display: block; width: 100% !important; height: 100% !important; border: 0 !important; }
 
+/* Tabs panel (Modern Joplin - Features): single bottom border, full-height iframe, matching editor background */
+.resizableLayoutItem[class*="-modernnotes.tabs"] .plugin-user-webview.-border-bottom { border-bottom: none !important; }
+.resizableLayoutItem[class*="-modernnotes.tabs"],
+.resizableLayoutItem[class*="-modernnotes.tabs"] > div,
+.resizableLayoutItem[class*="-modernnotes.tabs"] .plugin-user-webview,
+.resizableLayoutItem[class*="-modernnotes.tabs"] iframe { background: var(--c-bg) !important; }
+.resizableLayoutItem[class*="-modernnotes.tabs"] iframe { display: block; width: 100% !important; height: 100% !important; border: 0 !important; }
+
 /* Lucide notebook icons: on desktop (light theme) they're darkened to the UI gray */
 .sidebar .list-item img {
   filter: brightness(0.55) !important;
