@@ -70,3 +70,7 @@ Packages are written to `dist/`. To publish a release, run the **Release** workf
 ## Licenses
 
 MIT (see each plugin's `LICENSE`). Lucide icons (ISC) and the Atkinson Hyperlegible Next, Inter, IBM Plex Sans, and Source Serif 4 fonts (OFL) are in `*/licenses/`.
+
+---
+
+*These plugins were made with Claude Opus 5.5, 5.6, and Gemini Neon.*
